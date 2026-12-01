@@ -1,0 +1,11 @@
+{
+  "slug": "shader-wall",
+  "title": "Shader Wall",
+  "summary": "An open wall of generative art drawn with arithmetic. Each panel starts with a tiny expression tree.",
+  "item_one": "panel slot",
+  "item_many": "panel slots",
+  "built_one": "panel",
+  "built_many": "panels",
+  "whole_name": "wall",
+  "site_label": "See the wall"
+}

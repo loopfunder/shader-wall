@@ -1,0 +1,6 @@
+{
+  "id": "v001",
+  "title": "Tidal Diamond",
+  "description": "Indigo, mint and coral ripples cross a diagonal seam and bend into scalloped bands.",
+  "expression": ["add",["abs",["add","x","y"]],["sin","x"]]
+}

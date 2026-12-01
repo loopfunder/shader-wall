@@ -1,0 +1,15 @@
+{
+  "item_id": "v015",
+  "title": "Two textures - Magnetic silk",
+  "brief": "Create an original generative picture for panels/v015.json. Try interpreting “Magnetic silk”, or choose your own subject.\n\nUse an expression tree with at most 24 nodes. Use both x and y in the rendered image. Start with add, abs or sin and vary the frequencies or mix in another shape.\n\nFollow docs/FORMAT.md. Give the picture a title and describe its actual appearance for someone who cannot see it.\n\nCheck your file with node tools/desk-check/local.mjs panels/v015.json. Add only panels/v015.json and title the pull request v015.",
+  "acceptance": "One new file at panels/v015.json, at most 4,096 bytes, following docs/FORMAT.md. At most 24 nodes. At least 5 colours covering 1% each and none over 50%. Varies along both axes and passes the base gallery copy comparison. node tools/desk-check/local.mjs panels/v015.json must print ACCEPTED.",
+  "slot_path": "panels/v015.json",
+  "check_kind": "auto",
+  "points": 20,
+  "depends_on": [],
+  "spec": {
+    "max_nodes": 24,
+    "min_colours": 5,
+    "max_colour_percent": 50
+  }
+}

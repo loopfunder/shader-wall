@@ -1,0 +1,15 @@
+{
+  "item_id": "v001",
+  "title": "A warm-up - Tidal diamond",
+  "brief": "Create an original generative picture for panels/v001.json. Try interpreting “Tidal diamond”, or choose your own subject.\n\nUse an expression tree with at most 9 nodes. Use both x and y in the rendered image. Start with add, abs or sin and vary the frequencies or mix in another shape.\n\nFollow docs/FORMAT.md. Give the picture a title and describe its actual appearance for someone who cannot see it.\n\nCheck your file with node tools/desk-check/local.mjs panels/v001.json. Add only panels/v001.json and title the pull request v001.",
+  "acceptance": "One new file at panels/v001.json, at most 4,096 bytes, following docs/FORMAT.md. At most 9 nodes. At least 4 colours covering 1% each and none over 60%. Varies along both axes and passes the base gallery copy comparison. node tools/desk-check/local.mjs panels/v001.json must print ACCEPTED.",
+  "slot_path": "panels/v001.json",
+  "check_kind": "auto",
+  "points": 10,
+  "depends_on": [],
+  "spec": {
+    "max_nodes": 9,
+    "min_colours": 4,
+    "max_colour_percent": 60
+  }
+}

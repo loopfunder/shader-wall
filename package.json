@@ -1,0 +1,17 @@
+{
+  "name": "shader-wall",
+  "private": true,
+  "type": "module",
+  "description": "A public wall of static generative art, built one JSON panel at a time.",
+  "license": "Apache-2.0 AND CC-BY-4.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "check": "node tools/desk-check/local.mjs",
+    "registry": "node tools/registry/build-panels-index.mjs",
+    "serve": "python3 -m http.server 8080",
+    "test:history": "SHADER_WALL_TEST_HISTORY=1 node --test tools/desk-check/test/gate-git.test.mjs test/registry-git.test.mjs"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "id": "v003",
+  "title": "Contour Loom",
+  "description": "Tight contours gather around rounded basins, with faint diagonal ripples crossing the blue and amber bands.",
+  "expression": ["add",["mul",340,["add",["mul","x","x"],["mul","y","y"]]],["add",["sin",["add","x","y"]],["mul",88,["sin",["mul",640,"y"]]]]]
+}

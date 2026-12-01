@@ -1,0 +1,15 @@
+{
+  "item_id": "v024",
+  "title": "Balanced composition - Deep relief",
+  "brief": "Create an original generative picture for panels/v024.json. Try interpreting “Deep relief”, or choose your own subject.\n\nUse an expression tree with at most 64 nodes. Use both x and y in the rendered image. Start with add, abs or sin and vary the frequencies or mix in another shape.\n\nFollow docs/FORMAT.md. Give the picture a title and describe its actual appearance for someone who cannot see it.\n\nCheck your file with node tools/desk-check/local.mjs panels/v024.json. Add only panels/v024.json and title the pull request v024.",
+  "acceptance": "One new file at panels/v024.json, at most 4,096 bytes, following docs/FORMAT.md. At most 64 nodes. At least 6 colours covering 1% each and none over 40%. Varies along both axes and passes the base gallery copy comparison. node tools/desk-check/local.mjs panels/v024.json must print ACCEPTED.",
+  "slot_path": "panels/v024.json",
+  "check_kind": "auto",
+  "points": 30,
+  "depends_on": [],
+  "spec": {
+    "max_nodes": 64,
+    "min_colours": 6,
+    "max_colour_percent": 40
+  }
+}

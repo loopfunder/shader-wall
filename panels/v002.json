@@ -1,0 +1,6 @@
+{
+  "id": "v002",
+  "title": "Interference Pool",
+  "description": "Two banks of ripples meet in a field of rounded islands and dark channels, with mint and coral at the crests.",
+  "expression": ["mix",["sin",["add","x",["mul",96,"y"]]],["sin",["add","y",["mul",-160,"x"]]],["add",128,["mul",100,"x"]]]
+}

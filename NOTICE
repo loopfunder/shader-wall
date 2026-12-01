@@ -1,0 +1,9 @@
+Shader Wall
+Copyright 2026 msanchezgrice and the contributors listed in the repository history.
+
+The code in this project is licensed under the Apache License, Version 2.0
+(see LICENSE).
+
+Contributions under panels/ are licensed under Creative Commons Attribution
+4.0 International (CC BY 4.0, see LICENSE-PANELS). Credit the author listed
+in panels/index.json when you reuse a panel.
