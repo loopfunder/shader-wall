@@ -1,0 +1,6 @@
+{
+  "id": "v006",
+  "title": "Blue Hour Sonar",
+  "description": "From a midnight center, bands of indigo, slate and sea glass spread outward. Each pale rim gives way to a sharp dark ring.",
+  "expression": ["mod", ["add", ["mul", "x", "x"], ["mul", "y", "y"]], 159]
+}
