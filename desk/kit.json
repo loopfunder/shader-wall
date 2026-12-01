@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "catalog": "panels",
+  "index": "panels/index.json",
+  "checker": "panel.mjs",
+  "stage": "panel",
+  "registry": "build-panels-index.mjs",
+  "seedIds": [
+    "v001",
+    "v002",
+    "v003"
+  ],
+  "specs": true,
+  "pages": [
+    "index.html",
+    "src",
+    "panels",
+    "LICENSE",
+    "LICENSE-PANELS",
+    "NOTICE"
+  ]
+}
