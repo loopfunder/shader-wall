@@ -13,6 +13,9 @@ let panels = [];
 let selected = -1;
 let returnTo;
 let closing = false;
+let featured = 0;
+const featureLink = get('#inspect-feature');
+const pageTitle = document.title;
 
 const rgb = PALETTE.map((hex) => [1, 3, 5].map((start) => parseInt(hex.slice(start, start + 2), 16)));
 const share = (count) => `${(100 * count / (SIZE * SIZE)).toFixed(1)}%`;
@@ -48,22 +51,53 @@ function createCard(panel) {
   const info = element('div', undefined, 'card-info');
   const title = element('h3', panel.title);
   title.id = `title-${panel.id}`;
+  const mat = element('div', undefined, 'card-mat');
+  mat.append(canvas);
+  const label = element('div', undefined, 'card-label');
+  const swatches = element('span', undefined, 'swatches');
+  swatches.setAttribute('aria-hidden', 'true');
+  for (const colour of [...new Set(panel.pixels)].sort()) {
+    const swatch = element('span');
+    swatch.style.backgroundColor = PALETTE[colour];
+    swatches.append(swatch);
+  }
+  label.append(element('span', `Plate ${panel.id.toUpperCase()}`, 'card-index'), swatches);
   const facts = element('div', undefined, 'card-facts');
-  facts.append(element('p', panel.author, 'byline'),
-    element('p', `${panel.stats.colours} colours · ${panel.stats.nodes} nodes`));
-  info.append(title, facts);
-  link.append(canvas, info);
+  facts.id = `facts-${panel.id}`;
+  link.setAttribute('aria-describedby', facts.id);
+  facts.append(element('p', `By ${panel.author}`, 'byline'),
+    element('p', `${panel.stats.colours} colours · ${panel.stats.nodes} nodes`, 'card-numbers'));
+  info.append(label, title, facts);
+  link.append(mat, info);
   item.append(link);
-
-  link.addEventListener('click', (event) => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    returnTo = link;
-    history.pushState({ fromWall: true }, '', link.hash);
-    syncViewer();
-  });
+  link.addEventListener('click', openPrint);
   cards.set(panel.id, link);
   return item;
+}
+
+function openPrint(event) {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  returnTo = event.currentTarget;
+  history.pushState({ fromWall: true }, '', returnTo.hash);
+  syncViewer();
+}
+
+function hangPrint() {
+  const panel = panels[featured];
+  const canvas = get('#featured-art');
+  draw(canvas, panel.pixels);
+  canvas.setAttribute('aria-label', `${panel.title}. ${panel.description}`);
+  get('#feature-title').textContent = panel.title;
+  get('#feature-credit').textContent = `By ${panel.author} · ${panel.stats.nodes} nodes · ${panel.stats.colours} colours`;
+  get('#feature-id').textContent = `Plate ${panel.id.toUpperCase()}`;
+  featureLink.href = '#' + panel.id;
+  get('#feature-placeholder').hidden = true;
+  featureLink.hidden = false;
+  get('#cycle').hidden = panels.length < 2;
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    canvas.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0)' }], { duration: 620, easing: 'ease-out' });
+  }
 }
 
 function addStat(container, label, detail) {
@@ -77,9 +111,10 @@ function syncViewer() {
   const id = location.hash.slice(1);
   selected = panels.findIndex((panel) => panel.id === id);
   const count = panels.length;
-  status.textContent = id && selected < 0 ? `Panel unavailable · ${count} on the wall` :
+  status.textContent = id && id !== 'wall' && selected < 0 ? `Panel unavailable · ${count} on the wall` :
     `${count} ${count === 1 ? 'panel' : 'panels'}`;
   if (selected < 0) {
+    document.title = pageTitle;
     if (viewer.open) {
       viewer.close();
       (returnTo ?? cards.get(viewer.dataset.panel) ?? get('.wordmark')).focus({ preventScroll: true });
@@ -88,6 +123,11 @@ function syncViewer() {
     return;
   }
   const panel = panels[selected];
+  document.title = `${panel.title} — Shader Wall`;
+  get('#copy-status').textContent = '';
+  get('#manual-link').hidden = true;
+  get('#formula').open = false;
+  get('#panel-expression').textContent = JSON.stringify(panel.expression);
   const scrolledToPreviousPanel = viewer.open && viewer.dataset.panel !== panel.id && viewer.scrollTop > 0;
   viewer.dataset.panel = panel.id;
   get('#panel-position').textContent = `${panel.id.toUpperCase()} / ${selected + 1} of ${panels.length}`;
@@ -129,6 +169,29 @@ function dismiss() {
 }
 
 close.addEventListener('click', dismiss);
+featureLink.addEventListener('click', openPrint);
+get('#cycle').addEventListener('click', () => {
+  featured = (featured + 1) % panels.length;
+  hangPrint();
+});
+get('#copy-link').addEventListener('click', async () => {
+  const url = new URL(location.href);
+  url.search = '';
+  const panelId = viewer.dataset.panel;
+  const stillOpen = () => viewer.open && viewer.dataset.panel === panelId;
+  try {
+    await navigator.clipboard.writeText(url.href);
+    if (stillOpen()) get('#copy-status').textContent = 'Print link copied.';
+  } catch {
+    if (!stillOpen()) return;
+    const field = get('#manual-link');
+    field.value = url.href;
+    field.hidden = false;
+    field.focus();
+    field.select();
+    get('#copy-status').textContent = 'Copy this selected link.';
+  }
+});
 previous.addEventListener('click', () => browse(-1));
 next.addEventListener('click', () => browse(1));
 viewer.addEventListener('cancel', (event) => {
@@ -149,10 +212,22 @@ async function load() {
   if (index.version !== 1 || !Array.isArray(index.panels) || index.panels.length > 33) throw new Error('Invalid gallery index');
   panels = index.panels.map((panel) => ({ ...panel, pixels: render(compile(panel.expression)) }));
   gallery.replaceChildren(...panels.map(createCard));
+  if (panels.length) {
+    get('#state').hidden = true;
+    hangPrint();
+  } else {
+    get('#feature').hidden = true;
+    get('#state-title').textContent = 'Room for the first print';
+    get('#state-detail').textContent = 'The wall is ready. The first expression to pass the checks will hang here.';
+  }
   window.addEventListener('hashchange', syncViewer);
   syncViewer();
 }
 
 load().catch(() => {
-  status.textContent = 'The gallery could not load. Reload to try again.';
+  get('#feature').hidden = true;
+  get('#state').hidden = false;
+  get('#state-title').textContent = 'The prints could not be loaded';
+  get('#state-detail').textContent = 'Reload the page to try again. The collection is temporarily unavailable.';
+  status.textContent = 'Catalogue unavailable';
 });
