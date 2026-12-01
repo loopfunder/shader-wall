@@ -1,0 +1,24 @@
+{
+  "id": "v004",
+  "title": "Nacre",
+  "description": "Indigo, mint and coral form an intersecting field of curved bands.",
+  "expression": [
+    "add",
+    [
+      "sin",
+      [
+        "mul",
+        145,
+        "x"
+      ]
+    ],
+    [
+      "sin",
+      [
+        "mul",
+        379,
+        "y"
+      ]
+    ]
+  ]
+}
