@@ -1,0 +1,6 @@
+{
+  "id": "v014",
+  "title": "Copper shoals",
+  "description": "A folded shore cuts across an oblique wave field, breaking its bands into low sweeping shoals.",
+  "expression": ["min",["add",["sin",["add","x",["mul",120,"y"]]],["mul",72,"x"]],["add",["abs","y"],["sin",["mul",88,"x"]]]]
+}

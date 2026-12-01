@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="160" height="160" viewBox="0 0 160 160">
+<title>v024 · showcase composition study</title>
+<rect width="160" height="160" fill="#131920"/>
+<image x="16" y="6" width="128" height="128" image-rendering="pixelated" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAGFBMVEUUHSonNUY4S11NZXNwiICfrpXNxKRid3q+xvC/AAACLElEQVR42sWX23LDMAhEBZbE//9xZ73dgl0/BXfKQ2I74oy5kzHncbibjTGGGb4j9l6n7FMiIvCb+5y8izA7DtyNMdqAvYkQJG4isDtUAIU6YGvh6g3AWldEQnh3V8cTGeD+JoAuvBtBBPBCpENx1QfUMEKBoXsOY0U85sFHACoreeYEsAqeEJXpRAiv+gA5sbrxKr/DWCF9wHHQhGoED+azagBAESqsMd4BqKBoAg4JkWmWJrivBT0U0xuAOc0i5nRnMLNYlEhZbERDeW+zn0xsA9wj1gJALlPLIgLPGGYaQmVi3gJAFc4EiFLTReGlK+k8d2Ii+gCGT25EQJlKzwiWl5RPI9oANlO8PFOKB9W0eTzDKTzgwJz9oAkwYwLj5RnQPEaEEiqLjYFmKPsAiYy4N3UNMZV3jjZe9QFqJ/hRra0KU+e7eYwsNGH6ALhOYyVHSsrTaKmm9QGd4XpbMD4E1MZJSB0uHCpUvqorzf4WwLsKqAP2LcD/b2k1hLVkUp7S6GFH+hiQKw6MqWOdjoNKfXUFEnIi2oBRAplu4lM5V0HE+/KTZyF9gBopR0a+LA3LEGukEcBmf7q3DeCCcTWBqYNPmadEFkDBPJftJgBjVYj6l4aDlGNPi4ecyEWHruwDONrzmFqm0kh/BhhcuK8uenv3AVrziNBSq2Wzrnk0TK5UWvcB+DlXHJb075GaoZQrueSY9QEsGq14+ZdHg0NtVm0lRysWDPc24Aty9zqRY+ajcgAAAABJRU5ErkJggg=="/>
+<path d="M8 138h144" stroke="#57616b"/>
+<rect x="109.2" y="136" width="4" height="4" fill="#f1bf75"/>
+<g fill="#e8e6d9" font-family="monospace" font-size="11"><text x="8" y="153">v024</text><text x="152" y="153" text-anchor="end">showcase</text></g></svg>

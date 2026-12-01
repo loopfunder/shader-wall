@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="160" height="160" viewBox="0 0 160 160">
+<title>v010 · starter composition study</title>
+<rect width="160" height="160" fill="#131920"/>
+<image x="16" y="6" width="128" height="128" image-rendering="pixelated" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAGFBMVEUUHSonNUY4S11NZXNwiICfrpXNxKRid3q+xvC/AAABHElEQVR42r2U0Q7DIAhFGSvt///xosxQ1MCScsdT08CJAh5ifvc4eoiInD2uHkRErx7co2UyE+n/4zhPegywchFfPtJG+cisB9jhtdwOr+V2eM29A67rOeD35o3MesC+eXb8eczVgH3zNMGXyzfqAWvzDOAP33LrAbvVHV+7R4YArKtrgPWR1QN2q2sJ6yNDAGZx3BPWR1YPWMXhAfOYEYBY2/Mjqwdk2vZjxgBibfsxIwCptt2YMYBE29OS1wMybfsxYwCxtv2YEYBM2/cxowCxtu9jxgAybduai6AAsbaZrc0YQKZtBeg1UYBY28zWZgwg07YC9KIoQKztBtA2owCZthXQrokDxNpuAG00CpBp+x+AWNt4QKZtOOADlksuFfCMuUoAAAAASUVORK5CYII="/>
+<path d="M8 138h144" stroke="#57616b"/>
+<rect x="47.6" y="136" width="4" height="4" fill="#f1bf75"/>
+<g fill="#e8e6d9" font-family="monospace" font-size="11"><text x="8" y="153">v010</text><text x="152" y="153" text-anchor="end">starter</text></g></svg>

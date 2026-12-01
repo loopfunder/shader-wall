@@ -1,5 +1,7 @@
 import { compile, PALETTE, render, SIZE } from './paint.js';
 
+import { createSlotCard, renderInkStudy } from './catalogue.js';
+
 const get = (selector) => document.querySelector(selector);
 const gallery = get('#gallery');
 const status = get('#wall-status');
@@ -43,16 +45,17 @@ function createCard(panel) {
   const link = element('a', undefined, 'art-card');
   link.href = '#' + panel.id;
   link.setAttribute('aria-labelledby', `title-${panel.id}`);
-  const canvas = element('canvas', undefined, 'art');
-  canvas.width = canvas.height = SIZE;
-  canvas.setAttribute('aria-hidden', 'true');
-  draw(canvas, panel.pixels);
+  const print = element('img', undefined, 'art');
+  print.src = panel.preview ?? `thumbs/${panel.id}.svg`;
+  print.width = print.height = 160;
+  print.loading = 'lazy';
+  print.alt = '';
 
   const info = element('div', undefined, 'card-info');
   const title = element('h3', panel.title);
   title.id = `title-${panel.id}`;
   const mat = element('div', undefined, 'card-mat');
-  mat.append(canvas);
+  mat.append(print);
   const label = element('div', undefined, 'card-label');
   const swatches = element('span', undefined, 'swatches');
   swatches.setAttribute('aria-hidden', 'true');
@@ -111,7 +114,7 @@ function syncViewer() {
   const id = location.hash.slice(1);
   selected = panels.findIndex((panel) => panel.id === id);
   const count = panels.length;
-  status.textContent = id && id !== 'wall' && selected < 0 ? `Panel unavailable · ${count} on the wall` :
+  status.textContent = id && !['wall', 'open-slots'].includes(id) && selected < 0 ? `Panel unavailable · ${count} on the wall` :
     `${count} ${count === 1 ? 'panel' : 'panels'}`;
   if (selected < 0) {
     document.title = pageTitle;
@@ -134,8 +137,10 @@ function syncViewer() {
   get('#panel-title').textContent = panel.title;
   get('#panel-author').textContent = 'By ' + panel.author;
   get('#panel-description').textContent = panel.description;
+  renderInkStudy(document, get('#ink-list'), panel.pixels);
   const stats = get('#panel-stats');
   stats.replaceChildren();
+  if (panel.tier) addStat(stats, 'Slot tier', panel.tier);
   addStat(stats, 'Expression', `${panel.stats.nodes} nodes`);
   addStat(stats, 'Palette', `${panel.stats.colours} colours`);
   addStat(stats, 'Largest colour', share(panel.stats.largest_count));
@@ -205,6 +210,21 @@ viewer.addEventListener('keydown', (event) => {
   browse(event.key === 'ArrowLeft' ? -1 : 1);
 });
 
+function showWorkshop(slots) {
+  const filter = get('#tier-filter');
+  function applyFilter() {
+    const visible = slots.filter(slot => !filter.value || slot.detail.tier === filter.value);
+    const destination = get('.contribute').href;
+    get('#slot-list').replaceChildren(...visible.map(slot => createSlotCard(document, slot, destination)));
+    const noun = visible.length === 1 ? 'slot' : 'slots';
+    get('#slot-count').textContent = `${visible.length} open ${noun}`;
+  }
+  filter.addEventListener('change', applyFilter);
+  filter.disabled = !slots.length;
+  applyFilter();
+  get('#open-slots').hidden = false;
+}
+
 async function load() {
   const response = await fetch('./panels/index.json');
   if (!response.ok) throw new Error('Missing gallery index');
@@ -212,7 +232,12 @@ async function load() {
   if (index.version !== 1 || !Array.isArray(index.panels) || index.panels.length > 33) throw new Error('Invalid gallery index');
   panels = index.panels.map((panel) => ({ ...panel, pixels: render(compile(panel.expression)) }));
   gallery.replaceChildren(...panels.map(createCard));
+  if (Array.isArray(index.openSlots)) {
+    showWorkshop(index.openSlots);
+    get('#workshop-nav').hidden = false;
+  }
   if (panels.length) {
+    featured = Math.max(0, panels.findIndex(panel => panel.tier === 'showcase'));
     get('#state').hidden = true;
     hangPrint();
   } else {

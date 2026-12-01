@@ -27,6 +27,7 @@
   <a class="skip" href="#wall">Skip to gallery</a>
   <header class="masthead wrap">
     <a class="wordmark" href="./"><img src="./src/mark.svg" width="31" height="31" alt="">Shader Wall</a>
+    <a id="workshop-nav" href="#open-slots" hidden>Open slots</a>
     <span class="imprint meta">Loopfunder <i>/</i> Help build</span>
   </header>
   <main id="wall" class="wrap" tabindex="-1">
@@ -52,12 +53,22 @@
       <noscript><p>Enable JavaScript to draw the prints and open the viewer.</p></noscript>
       <ul id="gallery" class="gallery" aria-label="Contributed prints"></ul>
     </section>
-    <aside class="note"><img src="./src/gallery-room.jpg" width="800" height="533" alt=""><div><p class="eyebrow">Gallery notes</p><h2>How a print gets in</h2><p>A program checks each submitted expression for size, colour, variety and similarity to the wall. Prints that pass go on the wall. Nobody approves them by hand.</p></div></aside>
+    <aside class="note"><img src="./src/gallery-room.jpg" width="800" height="533" alt=""><div><h2>Your name beside a Shader Wall panel</h2><p>The gallery shows your public handle beside the accepted panel when visitors open the picture it draws. The credit stays with that panel and appears on your contributor page.</p></div></aside>
+    <section id="open-slots" class="collection" aria-labelledby="slots-title" hidden>
+      <div class="collection-head workshop-head"><h2 id="slots-title">Open print slots</h2>
+        <div class="slot-controls"><label for="tier-filter">Tier</label>
+          <select id="tier-filter"><option value="">All tiers</option><option value="starter">Starter</option><option value="standard">Standard</option><option value="showcase">Showcase</option></select>
+          <span id="slot-count" class="card-numbers" role="status"></span>
+        </div>
+      </div>
+      <ul id="slot-list" class="slot-list"></ul>
+    </section>
   </main>
   <footer class="footer wrap"><span>Shader Wall <i>/</i> Loopfunder</span><nav aria-label="Project resources"><a href="./LICENSE-PANELS">Art licence</a><a href="./LICENSE">Code licence</a><a href="https://github.com/loopfunder/shader-wall">Source <span aria-hidden="true">↗</span></a></nav></footer>
   <dialog id="viewer" aria-labelledby="panel-title" aria-describedby="panel-description">
     <div class="viewer-toolbar"><p class="meta">Print study <i>/</i> <span id="panel-position"></span></p><button id="close-panel" type="button" autofocus>Close ×</button></div>
-    <div class="viewer-body"><div class="viewer-mat"><canvas id="full-panel" width="64" height="64" aria-hidden="true"></canvas></div>
+    <div class="viewer-body"><div><div class="viewer-mat"><canvas id="full-panel" width="64" height="64" aria-hidden="true"></canvas></div>
+      <section class="ink-study" aria-labelledby="ink-title"><h3 id="ink-title">Ink coverage</h3><ul id="ink-list"></ul></section></div>
       <div class="viewer-info"><p class="eyebrow">Exhibit label</p><h2 id="panel-title" aria-live="polite"></h2><p id="panel-author"></p><p id="panel-description"></p><dl id="panel-stats" class="stats"></dl>
         <details id="formula"><summary>Inspect expression</summary><code id="panel-expression"></code></details>
         <div class="viewer-actions"><button id="copy-link" type="button">Copy link</button><nav aria-label="Browse prints"><button id="previous-panel" type="button" aria-label="Previous print">←</button><button id="next-panel" type="button" aria-label="Next print">→</button></nav></div>

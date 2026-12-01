@@ -1,0 +1,6 @@
+{
+  "id": "v007",
+  "title": "Slanted flutes",
+  "description": "A bank of scallops bends across a diagonal fold.",
+  "expression": ["add",["sin",["mul",120,"x"]],["abs",["add","x","y"]]]
+}

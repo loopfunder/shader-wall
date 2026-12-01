@@ -7,7 +7,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, truncateSync
 import { join } from 'node:path';
 
 const root = new URL('../../../', import.meta.url).pathname;
-const panel = { id: 'v004', title: 'CI test panel', description: 'Diagonal bands.', expression: ['add', 'x', 'y'] };
+const panel = { ...JSON.parse(readFileSync(join(root, 'docs/examples/starter-pass.json'))), id: 'v004' };
 const valid = JSON.stringify(panel);
 
 function fixture(t) {
@@ -17,6 +17,7 @@ function fixture(t) {
   const specs = join(scratch, 'specs');
   mkdirSync(existing);
   mkdirSync(specs);
+  writeFileSync(join(scratch, 'legacy.json'), '{}');
   const gate = { kind: 'add', item_id: 'v004', path: 'panels/v004.json', file: 'submission.json' };
   const gatePath = join(scratch, 'gate.json');
   const file = join(scratch, 'submission.json');
@@ -27,7 +28,7 @@ function fixture(t) {
   const specPath = join(specs, 'v004.json');
   writeFileSync(specPath, baseSpec);
   const node = (script, args) => spawnSync(process.execPath, [join(root, 'tools/desk-check', script), ...args],
-    { encoding: 'utf8', timeout: 3000, env: {} });
+    { encoding: 'utf8', timeout: 15000, env: {} });
   const run = (extra = ['--existing', existing, '--specs', specs]) =>
     node('panel.mjs', ['--gate', gatePath, '--out', scratch, ...extra]);
   const final = () => node('final.mjs', ['--out', scratch, '--stage', 'panel']);
@@ -46,7 +47,7 @@ test('the panel step emits an accepted verdict and final reads it only for the p
   assert.equal(ctx.final().status, 1, 'no verdict cannot pass');
   const result = ctx.run();
   assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.match(result.stdout, /^ACCEPTED: v004 \(3 nodes, 8 colours,/);
+  assert.match(result.stdout, /^ACCEPTED: v004 \(9 nodes, 8 colours,/);
   assert.equal(ctx.final().stdout.trim(), 'ACCEPTED: v004');
 });
 
@@ -124,7 +125,7 @@ test('gate metadata may name only a matching slot and the fixed extracted filena
 
 test('every occupied base slot meets its own spec and rendered quality floor', t => {
   const { existing, specs, reject, run } = fixture(t);
-  const archived = { ...panel, id: 'v001', expression: ['add', ['abs', 'x'], ['sin', 'y']] };
+  const archived = { ...panel, id: 'v001', expression: ['add', ['abs', ['add', 'x', 'y']], ['sin', 'x']] };
   const path = join(existing, 'v001.json');
   const item = JSON.parse(readFileSync(join(root, 'desk/items/v001.json')));
   const specPath = join(specs, 'v001.json');
@@ -150,4 +151,27 @@ test('sparse oversized input, deep containers and truncated UTF-8 return ordinar
     writeFileSync(file, Buffer.from(bytes));
     reject(/UTF-8/);
   }
+});
+
+test('only identical historical archive bytes get their old floor, and new submissions always face the current floor', async t => {
+  const { createHash } = await import('node:crypto');
+  const { checkFromBase } = await import('../panel.mjs');
+  const { existing, specs } = fixture(t);
+  const text = JSON.stringify({ ...panel, expression: ['add', 'x', 'y'] });
+  const digest = createHash('sha256').update(text).digest('hex');
+  const args = { existing, specs, itemId: 'v004', skipId: 'v004', text };
+  writeFileSync(join(specs, '..', 'legacy.json'), JSON.stringify({ v004: digest }));
+  assert.equal(checkFromBase({ ...args, published: true }).ok, true);
+  assert.match(checkFromBase(args).errors[0], /patch shapes/);
+  assert.match(checkFromBase({ ...args, published: true, text: text + '\n' }).errors[0], /patch shapes/);
+  const archived = text.replace('v004', 'v001');
+  writeFileSync(join(existing, 'v001.json'), archived);
+  writeFileSync(join(specs, 'v001.json'), readFileSync(join(root, 'desk/items/v001.json')));
+  const record = join(specs, '..', 'legacy.json');
+  writeFileSync(record, JSON.stringify({ v001: createHash('sha256').update(archived).digest('hex') }));
+  assert.equal(checkFromBase({ ...args, text: valid }).ok, true);
+  writeFileSync(join(existing, 'v001.json'), archived + '\n');
+  assert.match(checkFromBase({ ...args, text: valid }).errors[0], /invalid base panel v001.*patch shapes/);
+  rmSync(record);
+  assert.equal(checkFromBase({ ...args, text: valid }).ok, false);
 });

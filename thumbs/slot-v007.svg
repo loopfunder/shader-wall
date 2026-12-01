@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="160" height="160" viewBox="0 0 160 160">
+<title>v007 · starter composition study</title>
+<rect width="160" height="160" fill="#131920"/>
+<image x="16" y="6" width="128" height="128" image-rendering="pixelated" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAGFBMVEUUHSonNUY4S11NZXNwiICfrpXNxKRid3q+xvC/AAACPUlEQVR42q2XUZLDIAxDDcRw/xvvKIoqkm6/HGa27QbrBWwwJlqb8zhbZkTvmWutFbEWnvcekcn+OVs7DtlEwCYzyoA5aYCHvcOMcgP8AlhkAjNnBBF1QJ4NMsg9uB3gV0BMDOxaa+0dAAbU2hiS04WZY9wBsIM4grat9V4H0Gl0n1xzByBYBFAEMRB8bR3AwSt87WwYNlwoAGByNmy4qAiqA/AFMQYnOSX/AzzhC1EGeOi99y4A3SaAEZiaEfiuAyhUkwt3ACeBZ3MKANW18MqAsTUAlEoo1xMiBDDiOOqA42p3OXECaHm7cQGivw6wu55LyG41hJi4tsCVD4qA33IvLTdtN7aPD0qAXWy5TfS3N1go9HWAExjFY+xD/ZYo7E4wVQCFXjoOmgCUUeotrcVUB1hGoY5WbRgBeLA4+amnDrhvFBho2+I5zVheMJX42RaFEoDG+dWUPGW8pzL/H1EHKIzPtgMst/hWYLwC2JOrgsYSQoWP5beDuAzwIeI0RkcRQBGng8ls7osrCkVAa9+JHJ8q64ii3A70wqsDkEBYzu7bSkenij85Uwes018dsJZL6j2dPgEOodLfdeyVAXBipi4WTmkYMoUsxLWB0Zh6PzeWIgDDxjQI0jHjUu4eRBd/WxSKAIggBoJXDAI4eJe1T7nC/gYAPyFGisbnL4AKAZahdPcbAHYwjHQni0suIV6yBPDwteDGqAPcRUcCw+Ndl0wtI03VrzgvYGWAFgk7gZEbnwCFm3JdAMuAP+ntNUWoqiNwAAAAAElFTkSuQmCC"/>
+<path d="M8 138h144" stroke="#57616b"/>
+<rect x="34.400000000000006" y="136" width="4" height="4" fill="#f1bf75"/>
+<g fill="#e8e6d9" font-family="monospace" font-size="11"><text x="8" y="153">v007</text><text x="152" y="153" text-anchor="end">starter</text></g></svg>

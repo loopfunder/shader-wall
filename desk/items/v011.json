@@ -1,15 +1,37 @@
 {
   "item_id": "v011",
-  "title": "A warm-up - Quilt repeat",
-  "brief": "Create an original generative picture for panels/v011.json. Try interpreting “Quilt repeat”, or choose your own subject.\n\nUse an expression tree with at most 9 nodes. Use both x and y in the rendered image. Start with add, abs or sin and vary the frequencies or mix in another shape.\n\nFollow docs/FORMAT.md. Give the picture a title and describe its actual appearance for someone who cannot see it.\n\nCheck your file with node tools/desk-check/local.mjs panels/v011.json. Add only panels/v011.json and title the pull request v011.",
-  "acceptance": "One new file at panels/v011.json, at most 4,096 bytes, following docs/FORMAT.md. At most 9 nodes. At least 4 colours covering 1% each and none over 60%. Varies along both axes and passes the base gallery copy comparison. node tools/desk-check/local.mjs panels/v011.json must print ACCEPTED.",
+  "title": "Quilt repeat · starter",
+  "brief": "Repeat a pleat across a second, curved grain to suggest pieces of cut cloth. Let the seams establish a rhythm that survives reduction.\n\nBuild the starter study within these limits. Draw with at most 9 nodes and 16 levels. Make both directions vary by at least 512 pixels each. Give at least 4 colours 41 pixels apiece. Keep every colour at or below 60% of the frame. Show at least 12 distinct aligned 4×4 patch shapes, ignoring colour names. Use 3 or more colours in a 2×2 square inside at least 8 of the 64 blocks. Leave at least 256 quiet 2×2 patches with at most two colours. Differ by at least 164 block assignments from other prints and the format example. Meet higher peer limits.\n\nUse docs/FORMAT.md for the arithmetic and docs/QUALITY.md for examples. Name the finished print and describe the actual image.\n\nCheck with node tools/desk-check/local.mjs panels/v011.json. Add only panels/v011.json and title the pull request v011.",
+  "acceptance": "One new file at panels/v011.json, at most 4,096 bytes, following docs/FORMAT.md. The starter limits apply. Draw with at most 9 nodes and 16 levels. Make both directions vary by at least 512 pixels each. Give at least 4 colours 41 pixels apiece. Keep every colour at or below 60% of the frame. Show at least 12 distinct aligned 4×4 patch shapes, ignoring colour names. Use 3 or more colours in a 2×2 square inside at least 8 of the 64 blocks. Leave at least 256 quiet 2×2 patches with at most two colours. Differ by at least 164 block assignments from other prints and the format example. Meet higher peer limits. node tools/desk-check/local.mjs panels/v011.json must print ACCEPTED.",
   "slot_path": "panels/v011.json",
   "check_kind": "auto",
-  "points": 10,
+  "points": 1,
   "depends_on": [],
   "spec": {
     "max_nodes": 9,
     "min_colours": 4,
-    "max_colour_percent": 60
+    "max_colour_percent": 60,
+    "min_patch_shapes": 12,
+    "min_junction_blocks": 8,
+    "min_quiet_quads": 256,
+    "min_distance": 164
+  },
+  "detail": {
+    "summary": "Repeat a pleat across a second, curved grain to suggest pieces of cut cloth. Let the seams establish a rhythm that survives reduction.",
+    "tier": "starter",
+    "effort": {
+      "minutes": 8,
+      "model": "light",
+      "why": "Sketch a two-axis field, then tune the fold or wave within the nine-node limit."
+    },
+    "preview": "thumbs/slot-v011.svg",
+    "needs": [
+      "Draw with at most 9 nodes and 16 levels. Make both directions vary by at least 512 pixels each.",
+      "Give at least 4 colours 41 pixels apiece. Keep every colour at or below 60% of the frame.",
+      "Show at least 12 distinct aligned 4×4 patch shapes, ignoring colour names.",
+      "Use 3 or more colours in a 2×2 square inside at least 8 of the 64 blocks.",
+      "Leave at least 256 quiet 2×2 patches with at most two colours.",
+      "Differ by at least 164 block assignments from other prints and the format example. Meet higher peer limits."
+    ]
   }
 }

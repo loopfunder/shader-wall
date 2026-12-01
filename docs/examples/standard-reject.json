@@ -1,0 +1,6 @@
+{
+  "id": "v014",
+  "title": "Trial impression",
+  "description": "Square frames repeat around the centre.",
+  "expression": ["max",["abs","x"],["abs","y"]]
+}

@@ -1,0 +1,6 @@
+{
+  "id": "v024",
+  "title": "Trial impression",
+  "description": "Concentric rings radiate from a single basin.",
+  "expression": ["add",["mul","x","x"],["mul","y","y"]]
+}

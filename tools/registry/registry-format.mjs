@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { makeThumbs } from '../make-thumbs.mjs';
 import { credit, addedCredit } from './history.mjs';
 import { loadProject } from '../desk-check/lib/common.mjs';
 // Writes the Pages index from trusted base slot data. Credit comes from the
@@ -7,7 +8,7 @@ import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decodeUtf8 } from '../desk-check/lib/common.mjs';
-import { checkPanel, loadSpec, PANEL_IDS } from '../desk-check/panel.mjs';
+import { archiveSpec, checkPanel, loadLegacy, loadSpec, PANEL_IDS } from '../desk-check/panel.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export { handleFrom, parseLog } from './history.mjs';
@@ -32,6 +33,19 @@ export function buildPanelsIndex(entries) {
   return { index: { version: 1, generated_by: 'tools/registry/build-panels-index.mjs', panels }, skipped };
 }
 
+export function illustrateCatalogue(index, items, root, check = false) {
+  const occupied = new Set(index.panels.map(panel => panel.id));
+  const byId = new Map(items.map(item => [item.item_id, item]));
+  makeThumbs(root, items, index.panels, check);
+  return {
+    ...index,
+    panels: index.panels.map(panel => ({
+      ...panel, tier: byId.get(panel.id).detail.tier, preview: `thumbs/${panel.id}.svg`,
+    })),
+    openSlots: items.filter(item => !occupied.has(item.item_id) && !seedIds.has(item.item_id)),
+  };
+}
+
 export function addedBy(file, cwd = ROOT) {
   return addedCredit("panels/" + file, cwd);
 }
@@ -39,6 +53,7 @@ export function addedBy(file, cwd = ROOT) {
 export function main() {
   const dir = join(ROOT, 'panels');
   const specs = join(ROOT, 'desk', 'items');
+  const legacy = loadLegacy(specs);
   const noHistory = process.argv.includes('--no-history');
   const entries = [];
   for (const id of PANEL_IDS) {
@@ -48,7 +63,7 @@ export function main() {
     const decoded = decodeUtf8(readFileSync(source));
     if (decoded.reason) throw new Error(`${file}: ${decoded.reason}`);
     const history = noHistory ? { name: seedIds.has(id) ? 'msanchezgrice' : undefined } : addedBy(file);
-    entries.push({ id, text: decoded.text, spec: loadSpec(specs, id), ...history });
+    entries.push({ id, text: decoded.text, spec: archiveSpec(loadSpec(specs, id), id, legacy, decoded.text), ...history });
   }
   const { index, skipped } = buildPanelsIndex(entries);
   if (skipped.length) {
@@ -56,7 +71,9 @@ export function main() {
     process.exitCode = 1;
     return;
   }
-  const output = `${JSON.stringify(index, null, 2)}\n`;
+  const items = PANEL_IDS.map(id => JSON.parse(readFileSync(join(specs, id + '.json'), 'utf8')));
+  const catalogue = illustrateCatalogue(index, items, ROOT, process.argv.includes('--check'));
+  const output = `${JSON.stringify(catalogue, null, 2)}\n`;
   const target = join(dir, 'index.json');
   if (process.argv.includes('--check')) {
     if (!existsSync(target) || readFileSync(target, 'utf8') !== output) {

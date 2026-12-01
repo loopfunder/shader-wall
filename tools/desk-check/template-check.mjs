@@ -2,9 +2,9 @@
 import { join } from 'node:path';
 import { checkFromBase, statsSummary } from './panel.mjs';
 
-export async function runTemplateCheck({ text, itemId, root }) {
+export async function runTemplateCheck({ text, itemId, root, published = false }) {
   const result = checkFromBase({
-    text, itemId, skipId: itemId, specs: join(root, 'desk', 'items'), existing: join(root, 'panels'),
+    text, itemId, published, skipId: itemId, specs: join(root, 'desk', 'items'), existing: join(root, 'panels'),
   });
   return {
     stage: 'panel',

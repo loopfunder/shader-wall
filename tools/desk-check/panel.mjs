@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Both the slot and the base paths are provided by the trusted workflow.
+import { createHash } from 'node:crypto';
 import { closeSync, constants, openSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -13,6 +14,7 @@ export const PANEL_IDS = Object.freeze(Array.from({ length: 33 }, (_, i) => `v${
 const ids = new Set(PANEL_IDS);
 const FIELDS = ['id', 'title', 'description', 'expression'];
 const SPEC_FIELDS = ['max_nodes', 'min_colours', 'max_colour_percent'];
+const FLOOR_FIELDS = ['min_patch_shapes', 'min_junction_blocks', 'min_quiet_quads', 'min_distance'];
 const AREA = SIZE * SIZE;
 const BLOCK = 8;
 const BLOCKS = SIZE / BLOCK;
@@ -35,11 +37,12 @@ function plainText(value, field, max) {
   }
 }
 
-export function validateSpec(spec) {
-  if (!exactKeys(spec, SPEC_FIELDS)) throw new Error(`item spec requires exactly ${SPEC_FIELDS.join(', ')}`);
-  const bounds = [[1, LIMITS.maxNodes], [4, COLOURS], [13, 60]];
-  for (let i = 0; i < SPEC_FIELDS.length; i++) {
-    const field = SPEC_FIELDS[i];
+export function validateSpec(spec, requireFloor = false) {
+  const fields = requireFloor || spec?.min_patch_shapes !== undefined ? [...SPEC_FIELDS, ...FLOOR_FIELDS] : SPEC_FIELDS;
+  if (!exactKeys(spec, fields)) throw new Error(`item spec requires exactly ${fields.join(', ')}`);
+  const bounds = [[1, LIMITS.maxNodes], [4, COLOURS], [13, 60], [12, 256], [8, 64], [256, 3969], [164, AREA]];
+  for (let i = 0; i < fields.length; i++) {
+    const field = fields[i];
     const [min, max] = bounds[i];
     if (!Number.isInteger(spec[field]) || spec[field] < min || spec[field] > max) {
       throw new Error(`item spec ${field} must be an integer from ${min} to ${max}`);
@@ -90,6 +93,40 @@ function inspect(pixels) {
   return { pixels, counts, coarse, changesX, changesY };
 }
 
+// Count only changes visible in the final palette raster. Numbering colours
+// by first appearance makes differently inked copies of a patch one shape.
+export function surfaceMetrics(pixels) {
+  const patterns = new Set();
+  const junctions = new Set();
+  let quiet = 0;
+  for (let y = 0; y < SIZE; y += 4) {
+    for (let x = 0; x < SIZE; x += 4) {
+      const names = new Int8Array(COLOURS).fill(-1);
+      let next = 0;
+      let signature = '';
+      for (let dy = 0; dy < 4; dy++) {
+        for (let dx = 0; dx < 4; dx++) {
+          const ink = pixels[(y + dy) * SIZE + x + dx];
+          if (names[ink] < 0) names[ink] = next++;
+          signature += names[ink];
+        }
+      }
+      patterns.add(signature);
+    }
+  }
+  for (let y = 0; y < SIZE - 1; y++) {
+    for (let x = 0; x < SIZE - 1; x++) {
+      const i = y * SIZE + x;
+      const inks = new Set([pixels[i], pixels[i + 1], pixels[i + SIZE], pixels[i + SIZE + 1]]);
+      if (inks.size <= 2) quiet++;
+      else if (x % BLOCK !== BLOCK - 1 && y % BLOCK !== BLOCK - 1) {
+        junctions.add(Math.floor(y / BLOCK) * BLOCKS + Math.floor(x / BLOCK));
+      }
+    }
+  }
+  return { patch_shapes: patterns.size, junction_blocks: junctions.size, quiet_quads: quiet };
+}
+
 // Each square symmetry optionally swaps axes, then reverses either axis.
 // Pooling into equal square blocks commutes with all eight transforms.
 function permutation(x, y, side, symmetry) {
@@ -99,17 +136,17 @@ function permutation(x, y, side, symmetry) {
   return y * side + x;
 }
 
-function nearCopy(a, b, symmetry) {
+function coarseDistance(a, b, symmetry) {
   let difference = 0;
   for (let y = 0; y < BLOCKS; y++) {
     for (let x = 0; x < BLOCKS; x++) {
       const first = (y * BLOCKS + x) * COLOURS;
       const second = permutation(x, y, BLOCKS, symmetry) * COLOURS;
       for (let c = 0; c < COLOURS; c++) difference += Math.abs(a[first + c] - b[second + c]);
-      if (difference > 2 * COARSE_TOLERANCE) return false;
+
     }
   }
-  return true;
+  return difference / 2;
 }
 
 const SYMBOLS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
@@ -176,9 +213,10 @@ function shiftedCopy(rows, target) {
   return false;
 }
 
-function sameImage(a, b, links) {
+function copyReason(a, b, links, minimum) {
   for (let symmetry = 0; symmetry < 8; symmetry++) {
-    if (nearCopy(a.coarse, b.coarse, symmetry)) return true;
+    const distance = coarseDistance(a.coarse, b.coarse, symmetry);
+    if (distance < minimum) return `${distance} discrepant block assignments in orientation ${symmetry}; need at least ${minimum}`;
   }
   const sorted = counts => Array.from(counts).sort((x, y) => x - y);
   const otherCounts = sorted(b.counts);
@@ -186,10 +224,13 @@ function sameImage(a, b, links) {
   const target = colourLinks(b.pixels, 0);
   for (let symmetry = 0; symmetry < 8; symmetry++) {
     links[symmetry] ??= colourLinks(a.pixels, symmetry);
-    if (shiftedCopy(links[symmetry], target)) return true;
+    if (shiftedCopy(links[symmetry], target)) return '0 changed pixels after alignment and relabelling; change the composition';
   }
   return false;
 }
+
+// The documented format example is a permanent visual reference for new work.
+const example = inspect(render(compile(['add', ['sin', ['mul', 144, 'x']], ['sin', ['mul', 379, 'y']]])));
 
 export function checkPanel(text, { expectedId, spec, existing = [] } = {}) {
   try {
@@ -208,11 +249,25 @@ export function checkPanel(text, { expectedId, spec, existing = [] } = {}) {
     if (image.changesX < AREA / 8) throw new Error('vary along x: at least 512 pixels must differ from their row’s most common colour');
     if (image.changesY < AREA / 8) throw new Error('vary along y: at least 512 pixels must differ from their column’s most common colour');
     if (existing.length > PANEL_IDS.length) throw new Error('too large to verify: base gallery exceeds the slot limit');
-    const links = [];
-    for (const entry of existing) {
-      if (sameImage(image, entry, links)) throw new Error(`rendered image is too close to panels/${entry.name}; change the composition`);
+    let surface;
+    if (spec.min_patch_shapes !== undefined) {
+      surface = surfaceMetrics(image.pixels);
+      for (const [key, found] of Object.entries(surface)) {
+        const needed = spec[`min_${key}`];
+        if (found < needed) throw new Error(`${found} ${key.replace('_', ' ')}; this slot needs at least ${needed}`);
+      }
     }
-    const stats = { nodes: program.nodes, colours, largest_count: largest, changes_x: image.changesX, changes_y: image.changesY };
+    const links = [];
+    if (surface) {
+      const reason = copyReason(image, example, links, spec.min_distance);
+      if (reason) throw new Error(`too close to the format example: ${reason}`);
+    }
+    for (const entry of existing) {
+      const minimum = Math.max(spec.min_distance ?? COARSE_TOLERANCE + 1, entry.min_distance ?? 0);
+      const reason = copyReason(image, entry, links, minimum);
+      if (reason) throw new Error(`rendered image is too close to panels/${entry.name}: ${reason}`);
+    }
+    const stats = { nodes: program.nodes, colours, largest_count: largest, changes_x: image.changesX, changes_y: image.changesY, ...surface };
     return { ok: true, errors: [], stats, panel, image };
   } catch (error) {
     return { ok: false, errors: [safeText(error.message)], stats: null };
@@ -237,20 +292,35 @@ export function loadSpec(dir, id) {
   if (item?.item_id !== id || item?.slot_path !== `panels/${id}.json`) {
     throw new Error(`desk/items/${id}.json: item id and slot_path must match the slot`);
   }
-  validateSpec(item.spec);
+  validateSpec(item.spec, true);
   return item.spec;
 }
 
-export function loadExistingImages(dir, skipId, specs = join(ROOT, 'desk', 'items')) {
+export function loadLegacy(specs) {
+  const records = parseStrictJson(boundedText(join(specs, '..', 'legacy.json')), { maxDepth: 2, maxLength: LIMITS.maxBytes });
+  if (!records || typeof records !== 'object' || Array.isArray(records) ||
+      Object.entries(records).some(([id, digest]) => !ids.has(id) || typeof digest !== 'string' || !/^[a-f0-9]{64}$/.test(digest))) {
+    throw new Error('invalid base legacy digest list');
+  }
+  return records;
+}
+
+export function archiveSpec(spec, id, legacy, text) {
+  if (legacy[id] !== createHash('sha256').update(text).digest('hex')) return spec;
+  return Object.fromEntries(SPEC_FIELDS.map(key => [key, spec[key]]));
+}
+
+export function loadExistingImages(dir, skipId, specs = join(ROOT, 'desk', 'items'), legacy = loadLegacy(specs)) {
   const images = [];
   for (const id of PANEL_IDS) {
     if (id === skipId) continue;
     const name = `${id}.json`;
     try {
       const text = boundedText(join(dir, name));
-      const result = checkPanel(text, { expectedId: id, spec: loadSpec(specs, id) });
+      const spec = archiveSpec(loadSpec(specs, id), id, legacy, text);
+      const result = checkPanel(text, { expectedId: id, spec });
       if (!result.ok) throw new Error(result.errors[0]);
-      images.push({ name, ...result.image });
+      images.push({ name, min_distance: spec.min_distance, ...result.image });
     } catch (error) {
       if (error.code !== 'ENOENT') throw new Error(`invalid base panel ${name}: ${error.message}`);
     }
@@ -258,14 +328,17 @@ export function loadExistingImages(dir, skipId, specs = join(ROOT, 'desk', 'item
   return images;
 }
 
-export function checkFromBase({ file, text, itemId, specs, existing, skipId }) {
+export function checkFromBase({ file, text, itemId, specs, existing, skipId, published = false }) {
   try {
     const spec = loadSpec(specs, itemId);
     const submission = text ?? boundedText(file);
     // A missing base archive previously looked identical to an empty one.
     const fd = openSync(existing, constants.O_RDONLY | constants.O_DIRECTORY | constants.O_NOFOLLOW);
     closeSync(fd);
-    return checkPanel(submission, { expectedId: itemId, spec, existing: loadExistingImages(existing, skipId, specs) });
+    const legacy = loadLegacy(specs);
+    return checkPanel(submission, { expectedId: itemId,
+      spec: published ? archiveSpec(spec, itemId, legacy, submission) : spec,
+      existing: loadExistingImages(existing, skipId, specs, legacy) });
   } catch (error) {
     return { ok: false, errors: [safeText(error.message)], stats: null };
   }

@@ -8,20 +8,23 @@ Open a panel to enlarge it, read its description and see its author and
 render stats. Left and right arrow keys move between panels. Escape closes
 the viewer. Link directly to a panel with a fragment such as `#v001`.
 
+**Your name beside a Shader Wall panel**  
+The gallery shows your public handle beside the accepted panel when visitors open the picture it draws. The credit stays with that panel and appears on your contributor page.
+
 [Add a piece with your own agent](https://loopfunder.com/help-build/shader-wall)
 
 ## Add a panel
 
 1. Pick an open work item and read its `slot_path` and `spec` under
    [desk/items](desk/items/).
-2. Write that one JSON file using [the panel format](docs/FORMAT.md).
-3. Run `node tools/desk-check/local.mjs panels/v004.json` with your slot path.
+2. Read the [quality guide](docs/QUALITY.md) for your tier, then write your panel using the [format](docs/FORMAT.md).
+3. Run `node tools/desk-check/local.mjs panels/v007.json` with your slot path.
 4. Open a pull request titled exactly with the item ID. The Lease line in the
    [PR template](.github/pull_request_template.md) takes the public
    `lease_ref`, or may be left blank.
 
 The check verifies the expression budget, colour coverage, variation along
-both axes and rendered similarity to the existing wall. The trusted desk
+both axes, varied shapes, quiet areas, colour junctions and rendered similarity to the existing wall. The trusted desk
 merges eligible pull requests. See [Contributing](CONTRIBUTING.md) and
 [Security](SECURITY.md) for the contribution and removal rules.
 
@@ -52,7 +55,7 @@ The pull-request workflow checks out trusted code and item data from the base
 commit, extracts one candidate file as data and passes it to
 `tools/desk-check/panel.mjs`. The final step requires an accepted panel
 verdict. The Pages workflow on `main` generates `panels/index.json`
-and publishes the static site. Set Pages source to GitHub Actions and require
+and the illustrated plates in `thumbs/`, then publishes the static site. Set Pages source to GitHub Actions and require
 the `desk-check` commit status on the default branch before accepting
 contributions.
 

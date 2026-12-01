@@ -1,0 +1,6 @@
+{
+  "id": "v024",
+  "title": "Estuary atlas",
+  "description": "Currents fan through a warped grid. A slow meander divides sweeping ribbons from compact contour islands.",
+  "expression": ["add",["mul",112,["sin",["add",["mul",148,"x"],["mul",120,["sin","y"]]]]],["mix",["add",["mul",400,"x"],["mul",225,"y"]],["add",["mul","x","y"],["mul",180,["sin",["mul",225,"x"]]]],["add",128,["mul",116,["sin",["add","x",["mul",48,"y"]]]]]]]
+}

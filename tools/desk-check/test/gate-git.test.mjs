@@ -24,16 +24,16 @@ const project = {
 
 const BASE_PANEL = {
   id: 'v001', title: 'Base panel', description: 'Crossing curves.',
-  expression: ['add', ['sin', 'x'], ['abs', 'y']],
+  expression: ['add', ['abs', ['add', 'x', 'y']], ['sin', 'x']],
 };
 const GOOD_PANEL = {
   id: 'v002', title: 'Test panel', description: 'Diagonal bands.',
-  expression: ['add', 'x', 'y'],
+  expression: ['add', ['sin', ['mul', 120, 'x']], ['abs', ['add', 'x', 'y']]],
 };
-const V001_ITEM = { item_id: 'v001', slot_path: 'panels/v001.json', spec: { max_nodes: 9, min_colours: 4, max_colour_percent: 60 } };
+const V001_ITEM = { item_id: 'v001', slot_path: 'panels/v001.json', spec: { max_nodes: 9, min_colours: 4, max_colour_percent: 60, min_patch_shapes: 12, min_junction_blocks: 8, min_quiet_quads: 256, min_distance: 164 } };
 const V002_ITEM = {
   item_id: 'v002', slot_path: 'panels/v002.json',
-  spec: { max_nodes: 9, min_colours: 4, max_colour_percent: 60 },
+  spec: { max_nodes: 9, min_colours: 4, max_colour_percent: 60, min_patch_shapes: 12, min_junction_blocks: 8, min_quiet_quads: 256, min_distance: 164 },
 };
 
 function makeRepo(prChange, proj = project) {
@@ -82,6 +82,7 @@ function runRest({ root, scratch }, gateStatus, { existing, specs } = {}) {
   const opts = { env: { PATH: process.env.PATH }, encoding: 'utf8' };
   const basePanels = join(root, 'base-panels');
   const baseSpecs = join(root, 'base-specs');
+  writeFileSync(join(root, 'legacy.json'), '{}');
   mkdirSync(basePanels, { recursive: true });
   mkdirSync(baseSpecs, { recursive: true });
   for (const [name, text] of Object.entries(existing ?? { 'v001.json': JSON.stringify(BASE_PANEL) })) {
@@ -278,7 +279,7 @@ test('real git: an ordinary added panel passes end to end (gate, panel check, fi
       assert.equal(JSON.parse(readFileSync(join(ctx.scratch, 'gate.json'), 'utf8')).kind, 'add');
       const rest = runRest(ctx, r.status);
       assert.equal(rest.panel.status, 0, rest.panel.stdout + rest.panel.stderr);
-      assert.match(rest.panel.stdout, /^ACCEPTED: v002 \(3 nodes, 8 colours, largest 512\/4096 pixels, x\/y variation 3584\/3584 pixels\)$/m);
+      assert.match(rest.panel.stdout, /^ACCEPTED: v002 \(9 nodes, 8 colours, largest 589\/4096 pixels, x\/y variation 3033\/3381 pixels\)$/m);
       assert.equal(rest.final.status, 0, rest.final.stdout + rest.final.stderr);
       assert.match(rest.final.stdout, /^ACCEPTED: v002$/m);
       // and the title rule still applies
@@ -300,7 +301,7 @@ test('real git: a mirrored copy of a merged panel passes the gate but fails the 
   const copy = {
     id: 'v002',
     title: 'My totally new panel', description: 'Diagonal bands.',
-    expression: ['add', ['mul', -256, 'x'], 'y'],
+    expression: ['add', ['sin', ['mul', 120, 'y']], ['abs', ['add', 'y', 'x']]],
   };
   const ctx = makeRepo((repo) => writeFileSync(join(repo, 'panels', 'v002.json'), JSON.stringify(copy)));
   try {

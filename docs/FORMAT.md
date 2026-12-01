@@ -6,8 +6,7 @@ three already hold seed panels. The contribution is the JSON file alone.
 
 ## Example
 
-This is a complete example of a warm-up panel. Adapt its expression and describe
-the picture you actually produce.
+Crossing Waves illustrates the file syntax. For a passing composition at each tier, read the [quality guide](QUALITY.md).
 
 ```json
 {
@@ -89,7 +88,7 @@ accepted artwork has a visible pixel texture.
    to change to make that row a single colour. Use the row's most common
    colour to calculate this minimum. Sum over all rows. At least 512 pixels
    must need to change. Repeat independently with columns, also requiring at
-   least 512 pixels. A token reference to `x` or `y` and a tiny exception to
+   least 512 pixels. A nominal reference to `x` or `y` and a tiny exception to
    a flat stripe pattern will fail.
 5. **Draw a new print.** Title, description and expression spelling do not
    enter the comparison. For each existing panel, the check considers all
@@ -105,6 +104,8 @@ accepted artwork has a visible pixel texture.
    This is a coarse similarity rule. An approximate recolouring,
    a nonwrapped crop, a subpixel shift, or a larger edit can exceed the rule
    even when the art is recognisable. The block comparison uses the original palette identities.
+
+6. **Meet the composition floor.** Your item gives the minimum variety of small shapes, the number of regions with colour junctions, the amount of breathing room and the distance from other work. The [quality guide](QUALITY.md) defines the measures and gives passing and rejected examples at each tier.
 
 A malformed base panel or unavailable base folder fails the check. The desk
 can remove an existing panel through its separate removal workflow path.

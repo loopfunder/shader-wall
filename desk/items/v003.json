@@ -1,15 +1,37 @@
 {
   "item_id": "v003",
-  "title": "Balanced composition - Contour loom",
-  "brief": "Create an original generative picture for panels/v003.json. Try interpreting “Contour loom”, or choose your own subject.\n\nUse an expression tree with at most 64 nodes. Use both x and y in the rendered image. Start with add, abs or sin and vary the frequencies or mix in another shape.\n\nFollow docs/FORMAT.md. Give the picture a title and describe its actual appearance for someone who cannot see it.\n\nCheck your file with node tools/desk-check/local.mjs panels/v003.json. Add only panels/v003.json and title the pull request v003.",
-  "acceptance": "One new file at panels/v003.json, at most 4,096 bytes, following docs/FORMAT.md. At most 64 nodes. At least 6 colours covering 1% each and none over 40%. Varies along both axes and passes the base gallery copy comparison. node tools/desk-check/local.mjs panels/v003.json must print ACCEPTED.",
+  "title": "Contour loom · showcase",
+  "brief": "Lay tightening contours around a basin and push a fine cross-grain through its walls. A visitor should see the broad depression before noticing the weave.\n\nBuild the showcase study within these limits. Draw with at most 64 nodes and 16 levels. Make both directions vary by at least 512 pixels each. Give at least 6 colours 41 pixels apiece. Keep every colour at or below 40% of the frame. Show at least 192 distinct aligned 4×4 patch shapes, ignoring colour names. Use 3 or more colours in a 2×2 square inside at least 40 of the 64 blocks. Leave at least 512 quiet 2×2 patches with at most two colours. Differ by at least 246 block assignments from other prints and the format example. Meet higher peer limits.\n\nUse docs/FORMAT.md for the arithmetic and docs/QUALITY.md for examples. Name the finished print and describe the actual image.\n\nCheck with node tools/desk-check/local.mjs panels/v003.json. Add only panels/v003.json and title the pull request v003.",
+  "acceptance": "One new file at panels/v003.json, at most 4,096 bytes, following docs/FORMAT.md. The showcase limits apply. Draw with at most 64 nodes and 16 levels. Make both directions vary by at least 512 pixels each. Give at least 6 colours 41 pixels apiece. Keep every colour at or below 40% of the frame. Show at least 192 distinct aligned 4×4 patch shapes, ignoring colour names. Use 3 or more colours in a 2×2 square inside at least 40 of the 64 blocks. Leave at least 512 quiet 2×2 patches with at most two colours. Differ by at least 246 block assignments from other prints and the format example. Meet higher peer limits. node tools/desk-check/local.mjs panels/v003.json must print ACCEPTED.",
   "slot_path": "panels/v003.json",
   "check_kind": "auto",
-  "points": 30,
+  "points": 6,
   "depends_on": [],
   "spec": {
     "max_nodes": 64,
     "min_colours": 6,
-    "max_colour_percent": 40
+    "max_colour_percent": 40,
+    "min_patch_shapes": 192,
+    "min_junction_blocks": 40,
+    "min_quiet_quads": 512,
+    "min_distance": 246
+  },
+  "detail": {
+    "summary": "Lay tightening contours around a basin and push a fine cross-grain through its walls. A visitor should see the broad depression before noticing the weave.",
+    "tier": "showcase",
+    "effort": {
+      "minutes": 35,
+      "model": "heavy",
+      "why": "Balance several interacting fields, inspect the reduced print and revise dense and quiet regions together."
+    },
+    "preview": "thumbs/slot-v003.svg",
+    "needs": [
+      "Draw with at most 64 nodes and 16 levels. Make both directions vary by at least 512 pixels each.",
+      "Give at least 6 colours 41 pixels apiece. Keep every colour at or below 40% of the frame.",
+      "Show at least 192 distinct aligned 4×4 patch shapes, ignoring colour names.",
+      "Use 3 or more colours in a 2×2 square inside at least 40 of the 64 blocks.",
+      "Leave at least 512 quiet 2×2 patches with at most two colours.",
+      "Differ by at least 246 block assignments from other prints and the format example. Meet higher peer limits."
+    ]
   }
 }
