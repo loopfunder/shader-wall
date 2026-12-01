@@ -77,3 +77,25 @@ contributions.
 
 Code is Apache-2.0 and panel content is CC BY 4.0. See [LICENSE](LICENSE),
 [LICENSE-PANELS](LICENSE-PANELS) and [NOTICE](NOTICE).
+
+## Watch the wall
+
+Open a slot on the print wall with a click or with Tab and Enter. The illustrated card gives its tier, estimated effort and requirements. **Claim this spot** opens that slot on the contribution board. A link such as `#v007` opens the slot card or the finished print at that address.
+
+**Happening now** follows builder markers, prints under review and new placements. Activity and the published catalogue refresh independently while the page is visible. A desk outage leaves the published gallery available. The visitor control shows or hides anonymous markers, and starts off for visitors who prefer reduced motion.
+
+[Replay the wall](https://loopfunder.github.io/shader-wall/?replay=1) or select **Replay** in the print wall. Pause, scrub or change speed to follow individual placements and withdrawals. Historical outlines stand in for withdrawn prints. Undated prints use published order, and the final frame restores the published collection. **Return to live** resumes updates. With reduced motion, replay starts paused.
+
+## Render and verify the replay
+
+With the published index in place, these development commands run from the project root.
+
+```sh
+node tools/make-replay.mjs
+node tools/make-replay.mjs --timeline test/fixtures/wall-timeline.json
+node tools/qa-wall.mjs
+```
+
+The first command reads the public timeline once and falls back to published order if it is unavailable. The second uses the recorded timeline offline. Both render the gallery to `shots/wall-history.webm` and `shots/wall-history.jpg` using Node, Python with Pillow, and ffmpeg with VP9 support. The exporter uses the viewer’s replay frames, palette and pixel interpreter. The two outputs use the existing Pages asset packaging.
+
+The browser check uses a preinstalled Playwright driver and a headless Chromium browser. Pass `--chromium /path/to/chrome-headless-shell` to use a particular installed binary. It serves public files under the project prefix in an isolated browser context and intercepts all external requests. For supplemental DOM checks with an installed jsdom and Node 22.15 or later, run `node tools/qa-wall-dom.mjs`. Browser tools and media rendering are optional development tools. The static viewer and the standard Node tests run independently of them.

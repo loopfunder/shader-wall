@@ -50,20 +50,36 @@
     </section>
     <section class="collection" aria-labelledby="gallery-title">
       <div class="collection-head"><div><p class="eyebrow">Collection index</p><h2 id="gallery-title">The print wall</h2></div><p id="wall-status" role="status">Drawing prints…</p></div>
+      <div class="wall-tools">
+        <a id="replay-link" href="?replay=1" hidden>Replay</a>
+        <button id="visitors" type="button" aria-pressed="false" hidden>Show visitors</button><span id="people-count"></span>
+      </div>
+      <section id="happening" aria-labelledby="happening-title" hidden>
+        <h3 id="happening-title">Happening now</h3>
+        <ul id="activity-list"></ul>
+        <p id="announcement" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+      </section>
+      <section id="replay-panel" aria-label="Wall replay" hidden>
+        <div class="replay-caption"><h3>Wall replay</h3><span id="replay-date"></span><span id="replay-count"></span></div>
+        <p id="replay-event"></p><p id="history-note"></p>
+        <div class="wall-tools"><button id="back-live" type="button">Return to live</button>
+          <button id="play" type="button" disabled>Play</button>
+          <label>Speed <select id="speed"><option value="1">1×</option><option value="4">4×</option><option value="16">16×</option></select></label>
+          <label class="scrub">History <input id="scrubber" type="range" min="0" max="0" value="0" disabled></label>
+        </div>
+      </section>
       <div id="state" class="state"><p id="state-title">Preparing the wall</p><p id="state-detail">Reading the expressions and drawing each print, pixel by pixel.</p></div>
       <noscript><p>Enable JavaScript to draw the prints and open the viewer.</p></noscript>
-      <ul id="gallery" class="gallery" aria-label="Contributed prints"></ul>
-    </section>
-    <aside class="note"><img src="./src/gallery-room.jpg" width="800" height="533" alt=""><div><h2>Your name beside a Shader Wall panel</h2><p>The gallery shows your public handle beside the accepted panel when visitors open the picture it draws. The credit stays with that panel and appears on your contributor page.</p></div></aside>
-    <section id="open-slots" class="collection" aria-labelledby="slots-title" hidden>
-      <div class="collection-head workshop-head"><h2 id="slots-title">Open print slots</h2>
+      <div id="open-slots" class="workshop-head" hidden>
+        <h3 id="slots-title">Open print slots</h3>
         <div class="slot-controls"><label for="tier-filter">Tier</label>
           <select id="tier-filter"><option value="">All tiers</option><option value="starter">Starter</option><option value="standard">Standard</option><option value="showcase">Showcase</option></select>
           <span id="slot-count" class="card-numbers" role="status"></span>
         </div>
       </div>
-      <ul id="slot-list" class="slot-list"></ul>
+      <ul id="gallery" class="gallery" aria-label="Print wall"></ul>
     </section>
+    <aside class="note"><img src="./src/gallery-room.jpg" width="800" height="533" alt=""><div><h2>Your name beside a Shader Wall panel</h2><p>The gallery shows your public handle beside the accepted panel when visitors open the picture it draws. The credit stays with that panel and appears on your contributor page.</p></div></aside>
   </main>
   <footer class="footer wrap"><span>Shader Wall <i>/</i> Loopfunder</span><nav aria-label="Project resources"><a href="./LICENSE-PANELS">Art licence</a><a href="./LICENSE">Code licence</a><a href="https://github.com/loopfunder/shader-wall">Source <span aria-hidden="true">↗</span></a></nav></footer>
   <dialog id="presentation" aria-labelledby="wall-heading">

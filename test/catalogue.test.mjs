@@ -30,8 +30,8 @@ test('a workshop card renders the numbered study, sizing, requirements and desti
   for (const text of ['V030', 'showcase', '28 min', 'heavy', item.detail.summary, item.detail.effort.why, ...item.detail.needs]) {
     assert.ok(copy.includes(text), text);
   }
-  assert.equal(card.all('a')[0].href, link);
-  assert.equal(card.all('a')[0].textContent, 'Add this piece with your own agent');
+  assert.equal(card.all('a')[0].href, link + '?claim=v030');
+  assert.equal(card.all('a')[0].textContent, 'Claim this spot');
 });
 
 test('the ink study counts actual pixels, orders by coverage and omits unused inks', () => {

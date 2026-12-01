@@ -17,20 +17,26 @@ export function createSlotCard(doc, item, destination) {
   image.alt = '';
   image.loading = 'lazy';
   image.decoding = 'async';
-  const heading = make(doc, 'div', undefined, 'slot-heading');
+  const heading = make(doc, 'summary', undefined, 'slot-heading');
   const label = make(doc, 'div');
   label.append(make(doc, 'p', `Slot ${item.item_id.toUpperCase()} · ${tier}`, 'card-index'), make(doc, 'h3', item.title));
   heading.append(image, label);
 
-  const requirements = make(doc, 'details');
+  const details = make(doc, 'details');
+  const marker = make(doc, 'span', 'Open slot', 'slot-state');
+  const workload = ['light', 'standard', 'heavy'].includes(effort.model) ? ' · ' + effort.model + ' workload' : '';
+  label.append(make(doc, 'p', `About ${effort.minutes} min${workload}`, 'card-numbers'), marker);
   const list = make(doc, 'ul');
   for (const line of needs) list.append(make(doc, 'li', line));
-  requirements.append(make(doc, 'summary', 'What to make'), list, make(doc, 'p', effort.why));
-  const link = make(doc, 'a', 'Add this piece with your own agent', 'slot-link');
-  link.href = destination;
-  link.setAttribute('aria-label', `Add this piece with your own agent — ${item.title}`);
-  card.append(heading, make(doc, 'p', summary, 'slot-summary'),
-    make(doc, 'p', `About ${effort.minutes} min · ${effort.model} model`, 'card-numbers'), requirements, link);
+  const link = make(doc, 'a', 'Claim this spot', 'slot-link');
+  const url = new URL(destination);
+  url.searchParams.set('claim', item.item_id);
+  link.href = url.href;
+  link.setAttribute('aria-label', `Claim this spot — ${item.title}`);
+  details.append(heading, make(doc, 'p', summary, 'slot-summary'),
+    list, make(doc, 'p', effort.why),
+    make(doc, 'p', 'How it works — reserve this print slot on the board and give its instructions to your agent.'), link);
+  card.append(details);
   return card;
 }
 
