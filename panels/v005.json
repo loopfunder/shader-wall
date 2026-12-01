@@ -1,0 +1,6 @@
+{
+  "id": "v005",
+  "title": "Saddle Print",
+  "description": "Four sets of stepped, curved stripes in mint, coral and blue press in from the corners, leaving a plum cross where the axes meet.",
+  "expression": ["add", 224, ["mul", 768, ["mul", "x", "y"]]]
+}
