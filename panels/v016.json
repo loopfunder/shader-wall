@@ -1,0 +1,6 @@
+{
+  "id": "v016",
+  "title": "Apricot Hinge",
+  "description": "Mint and coral blades flare from a pinched left hinge. Along the right edge, the fine ribs open into pale mint and deep indigo.",
+  "expression": ["add",["add",104,["add",["mul",87,"x"],["mul",140,"y"]]],["mul",108,["sin",["mul",["abs",["add","y",96]],["add",390,["mul",-340,"x"]]]]]]
+}
