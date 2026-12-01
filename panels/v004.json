@@ -1,0 +1,6 @@
+{
+  "id": "v004",
+  "title": "Off-Center Press",
+  "description": "Square-cornered bands of blue, mint and warm ink frame a midnight slot off to the left. The stripes wrap and start again at the right edge.",
+  "expression": ["max", ["abs", ["add", "x", 64]], ["mul", 160, ["abs", "y"]]]
+}
