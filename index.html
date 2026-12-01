@@ -27,6 +27,7 @@
   <a class="skip" href="#wall">Skip to gallery</a>
   <header class="masthead wrap">
     <a class="wordmark" href="./"><img src="./src/mark.svg" width="31" height="31" alt="">Shader Wall</a>
+    <button id="present-wall" type="button" hidden>Present wall</button>
     <a id="workshop-nav" href="#open-slots" hidden>Open slots</a>
     <span class="imprint meta">Loopfunder <i>/</i> Help build</span>
   </header>
@@ -65,6 +66,17 @@
     </section>
   </main>
   <footer class="footer wrap"><span>Shader Wall <i>/</i> Loopfunder</span><nav aria-label="Project resources"><a href="./LICENSE-PANELS">Art licence</a><a href="./LICENSE">Code licence</a><a href="https://github.com/loopfunder/shader-wall">Source <span aria-hidden="true">↗</span></a></nav></footer>
+  <dialog id="presentation" aria-labelledby="wall-heading">
+    <header class="wall-bar">
+      <div><h2 id="wall-heading">Live wall</h2><p id="live-count" role="status"></p></div>
+      <div class="wall-actions"><button id="record-wall" type="button" aria-describedby="record-help">Recording mode</button>
+        <button id="close-wall" type="button" autofocus>Close wall</button></div>
+    </header>
+    <p id="record-help">Recording mode hides the controls. Tap the top right or press Escape to bring them back.</p>
+    <div id="wall-tiles"></div>
+    <p id="empty-wall" hidden>Waiting for the first print</p>
+    <button id="restore-wall" type="button" hidden>Show controls</button>
+  </dialog>
   <dialog id="viewer" aria-labelledby="panel-title" aria-describedby="panel-description">
     <div class="viewer-toolbar"><p class="meta">Print study <i>/</i> <span id="panel-position"></span></p><button id="close-panel" type="button" autofocus>Close ×</button></div>
     <div class="viewer-body"><div><div class="viewer-mat"><canvas id="full-panel" width="64" height="64" aria-hidden="true"></canvas></div>

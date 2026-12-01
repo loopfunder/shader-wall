@@ -85,3 +85,23 @@ dialog::backdrop{background:#102820bd}body:has(dialog[open]){overflow:hidden}
 #ink-list li{display:flex;align-items:center;gap:6px;font-size:12px}.ink-share{margin-left:auto;font:11px var(--mono)}
 .ink-chip{width:13px;height:13px;border:1px solid var(--line)}
 @media(max-width:440px){.imprint{display:none}.workshop-head{align-items:start;gap:8px}}
+
+#present-wall{background:var(--green);color:var(--cream);border:0;border-radius:3px;min-height:44px;padding:0 15px;font:inherit}
+#presentation{inset:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:none;border:0;border-radius:0;background:#162820;color:#f6f1df;overflow:auto}
+#presentation[open]{display:flex;flex-direction:column;padding:clamp(12px,2vw,30px);gap:18px}
+.wall-bar,.wall-actions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wall-bar h2{font:clamp(23px,3vw,38px)/1.1 Georgia,serif}
+#live-count,.wall-tile span{font:12px/1.45 var(--mono);color:#cbd8c7}
+#presentation button{min-height:44px;padding:0 12px;border:1px solid #829785;border-radius:3px;color:inherit;background:#203c30;font:inherit}
+#wall-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));align-content:center;gap:clamp(8px,1.4vw,20px);margin:auto 0}
+.wall-tile{display:grid;grid-template-rows:1fr auto auto;align-items:center;min-width:0;background:#20362a;padding:clamp(8px,1vw,16px);text-decoration:none;overflow-wrap:anywhere}
+.wall-tile img{width:100%;height:min(30dvh,23vw);object-fit:contain;image-rendering:pixelated;margin-bottom:6px}
+.wall-tile strong{font:clamp(17px,1.7vw,26px)/1.15 Georgia,serif}
+#presentation.recording .wall-bar{display:none}
+#restore-wall{position:fixed;right:12px;top:12px;opacity:0}
+#restore-wall:focus-visible,#restore-wall:hover{opacity:1}
+@media(min-width:1000px){#wall-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){#wall-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.wall-bar{flex-wrap:wrap}.wall-tile img{height:min(20dvh,39vw)}#presentation button{font-size:14px}}
+@media(prefers-reduced-motion:no-preference){.wall-tile{animation:hang-print .32s ease-out}@keyframes hang-print{from{opacity:.65}to{opacity:1}}}
+#record-help{margin:0;font:12px/1.45 var(--mono);color:#cbd8c7}
+#presentation.recording #record-help{display:none}

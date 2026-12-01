@@ -8,6 +8,15 @@ Open a panel to enlarge it, read its description and see its author and
 render stats. Left and right arrow keys move between panels. Escape closes
 the viewer. Link directly to a panel with a fragment such as `#v001`.
 
+Choose **Present wall** for a full-window exhibition. It requests browser full screen
+where available. Select a credited print to visit its contributor page. The
+presentation checks the published catalogue every 15 seconds while visible and
+keeps the last wall on screen if a refresh fails.
+
+For a screen capture, choose **Recording mode** and start your screen recorder.
+The print titles and credits stay visible. Tap the top right or press Escape
+to restore the controls, then choose **Close wall** to return to the gallery.
+
 **Your name beside a Shader Wall panel**  
 The gallery shows your public handle beside the accepted panel when visitors open the picture it draws. The credit stays with that panel and appears on your contributor page.
 
@@ -50,6 +59,13 @@ Run `npm test` for format, independent renderer, adversarial submission,
 gate decision, workflow and gallery metadata tests. In a development
 environment where Git commands are allowed, `npm run test:history` also
 runs the checkout-backed gate and author history fixtures.
+
+For the headless presentation checks, run `npm run registry` followed by
+`node tools/verify-presentation.mjs`. This optional tool uses a local
+Playwright Core installation and Chromium. If they are installed outside
+this project, set `PLAYWRIGHT_MODULE` to the module entry point and
+`CHROME_PATH` to the browser executable. It runs at 375 and 1440 px with
+local catalogue fixtures.
 
 The pull-request workflow checks out trusted code and item data from the base
 commit, extracts one candidate file as data and passes it to

@@ -1,5 +1,6 @@
 import { compile, PALETTE, render, SIZE } from './paint.js';
 
+import { enablePresentation } from './presentation.js';
 import { createSlotCard, renderInkStudy } from './catalogue.js';
 
 const get = (selector) => document.querySelector(selector);
@@ -231,6 +232,7 @@ async function load() {
   const index = await response.json();
   if (index.version !== 1 || !Array.isArray(index.panels) || index.panels.length > 33) throw new Error('Invalid gallery index');
   panels = index.panels.map((panel) => ({ ...panel, pixels: render(compile(panel.expression)) }));
+  enablePresentation(index);
   gallery.replaceChildren(...panels.map(createCard));
   if (Array.isArray(index.openSlots)) {
     showWorkshop(index.openSlots);
