@@ -108,7 +108,7 @@ Open a slot on the print wall with a click or with Tab and Enter. The illustrate
 
 **Happening now** follows builder markers, prints under review and new placements. Activity and the published catalogue refresh independently while the page is visible. A desk outage leaves the published gallery available. The visitor control shows or hides anonymous markers, and starts off for visitors who prefer reduced motion.
 
-[Replay the wall](https://loopfunder.github.io/shader-wall/?replay=1) or select **Replay** in the print wall. Pause, scrub or change speed to follow individual placements and withdrawals. Historical outlines stand in for withdrawn prints. Prints missing from the desk timeline use their Git addition dates when available, and the final frame restores the published collection. **Return to live** resumes updates. With reduced motion, replay starts paused.
+[Replay the wall](https://loopfunder.github.io/shader-wall/?replay=1) or select **Replay** in the print wall. Pause, scrub or change speed to follow individual placements. Removed prints never appear in the replay; a refilled slot arrives as an ordinary placement. Prints missing from the desk timeline use their Git addition dates when available, and the final frame restores the published collection. **Return to live** resumes updates. With reduced motion, replay starts paused.
 
 ## Render and verify the replay
 

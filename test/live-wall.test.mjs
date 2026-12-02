@@ -60,23 +60,43 @@ test('released and rejected slots reopen; offline index still supplies arrivals'
   assert.equal(wall.observed.size, 0);
 });
 
-test('recorded desk history draws the former v004 as an outline, then the replacement print', () => {
+test('recorded desk history leaves the removed v004 out and shows its refill as an ordinary arrival', () => {
   const wall = new Wall();
   wall.publish(index); wall.activity(captured);
   assert.equal(wall.latest.get('v004').handle, '~sol-seed-f');
   assert.equal(stateLabel(wall.marker('v016')), 'Claimed by ~sol-seed-f');
   assert.equal(wall.panels.length, index.panels.length);
   const replay = planReplay(wall.panels, { items: timeline.items.toReversed() });
-  const old = replay.steps.findIndex(s => s.row.item_id === 'v004' && s.row.removed_at && !s.remove);
   assert.equal(replay.frame(0).count, 0);
-  assert.equal(replay.frame(old + 1).former[0].handle, '~pilot-builder');
-  assert.equal(replay.frame(old + 2).former.length, 0);
+  assert.ok(replay.steps.every(s => !s.row.removed_at), 'no removed installation is replayed');
+  assert.ok(!replay.steps.some(s => s.row.handle === '~pilot-builder'));
+  const v004 = replay.steps.filter(s => s.row.item_id === 'v004');
+  assert.equal(v004.length, 1);
+  assert.equal(v004[0].byline, 'Placed by ~sol-seed-f');
+  for (let n = 0; n <= replay.steps.length; n++) {
+    const frame = replay.frame(n);
+    assert.equal(frame.former, undefined);
+    assert.equal(frame.count, frame.panels.length);
+  }
   const dates = replay.steps.filter(s => s.date).map(s => Date.parse(s.date));
   assert.deepEqual(dates, dates.toSorted((a, b) => a - b));
   assert.deepEqual(replay.frame(replay.steps.length).panels, wall.panels);
   assert.equal(replay.duration, Math.min(40000, replay.steps.length * 250));
   const offline = planReplay(wall.panels, null);
   assert.deepEqual(offline.frame(offline.steps.length).panels, wall.panels);
+});
+
+test('a slot removed twice and refilled replays once, as the refill', () => {
+  const panels = [{ id: 'v004', author: 'x', title: 'Refill' }];
+  const items = [
+    { item_id: 'v004', handle: '~a', accepted_at: '2026-12-01T17:00:00Z', removed_at: '2026-12-01T18:00:00Z' },
+    { item_id: 'v004', handle: '~b', accepted_at: '2026-12-01T19:00:00Z', removed_at: '2026-12-02T12:21:00Z' },
+    { item_id: 'v004', handle: '~c', accepted_at: '2026-12-02T13:00:00Z', removed_at: null },
+    { item_id: 'v009', handle: '~d', accepted_at: '2026-12-01T20:00:00Z', removed_at: '2026-12-02T12:21:00Z' },
+  ];
+  const replay = planReplay(panels, { items });
+  assert.deepEqual(replay.steps.map(s => [s.row.item_id, s.row.handle]), [['v004', '~c']]);
+  assert.deepEqual(replay.frame(1).panels, panels);
 });
 
 test('desk retry backs off, returns to 15 seconds and stops while hidden', async () => {
@@ -126,14 +146,14 @@ test('a reservation does not verify a GitHub login, but a PR and signed-in prese
   assert.deepEqual(labels, ['@fern', 'a visitor', 'a visitor', 'a visitor']);
 });
 
-test('replay captions distinguish historical desk credits and offline Git authors', () => {
+test('replay captions distinguish desk credits and offline Git authors', () => {
   const panels = [
     { id: 'v001', author: 'fern' }, { id: 'v002', author: 'fern', githubAuthor: { login: 'fern', id: 27 } },
   ];
-  const items = [{ item_id: 'v001', handle: 'fern', accepted_at: since, removed_at: '2026-12-01T18:00:00Z' }];
+  const items = [{ item_id: 'v001', handle: 'fern', accepted_at: since, removed_at: null }];
   const { steps } = planReplay(panels, { items });
-  assert.deepEqual(steps.map(s => s.byline), ['Placed by @fern', 'Placed by @fern', 'Placed by @fern', 'Placed by fern']);
-  assert.deepEqual(steps.map(s => s.row.handle), ['fern', 'fern', 'fern', 'fern']);
+  assert.deepEqual(steps.map(s => [s.row.item_id, s.byline]), [['v002', 'Placed by @fern'], ['v001', 'Placed by @fern']]);
+  assert.deepEqual(planReplay([{ id: 'v001', author: 'fern' }], null).steps.map(s => s.byline), ['Placed by fern']);
 });
 
 test('a delayed presence join cannot restore markers or displace a newer session', async () => {

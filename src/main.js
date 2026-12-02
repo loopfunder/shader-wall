@@ -6,6 +6,7 @@ import { presence, focusPoint } from './presence.js';
 import { playback } from './playback.js';
 import { enablePresentation } from './presentation.js';
 import { createSlotCard, renderInkStudy, inWallOrder, validCatalogue } from './catalogue.js';
+import { wallCount, slotCountText } from './count.js';
 
 const get = (selector) => document.querySelector(selector);
 const gallery = get('#gallery');
@@ -127,7 +128,7 @@ function syncViewer() {
   const count = panels.length;
   const slot = slotNodes.get(id);
   const statusText = id && !slot && !['wall', 'open-slots'].includes(id) && selected < 0 ? `Panel unavailable · ${count} on the wall` :
-    `${count} ${count === 1 ? 'panel' : 'panels'}`;
+    countNow().line;
   if (status.textContent !== statusText) status.textContent = statusText;
   if (selected < 0) {
     document.title = pageTitle;
@@ -240,6 +241,8 @@ let visitorPreference = !reduced.matches;
 let visitors = { count: null, markers: [] };
 let indexText, lastSlotHash;
 let lastLines = new Map();
+let board = null;
+const countNow = () => wallCount((wall.index?.panels ?? []).map(p => p.id), board);
 let replayFrame, replayEnd = false, liveFeature;
 
 function paintVisitors() {
@@ -287,7 +290,6 @@ function workshop(visible) {
   if (!visible || !wall.index) return [];
   const rows = wall.index.openSlots ?? [];
   const children = [];
-  let open = 0;
   for (const item of rows) {
     const id = item.item_id;
     let node = slotNodes.get(id);
@@ -310,12 +312,11 @@ function workshop(visible) {
     link.hidden = Boolean(row);
     if (!filter.value || item.detail.tier === filter.value) {
       children.push(node);
-      if (!row) open++;
     }
   }
   const ids = new Set(rows.map(row => row.item_id));
   for (const id of slotNodes.keys()) if (!ids.has(id)) slotNodes.delete(id);
-  const count = open + (open === 1 ? ' open slot' : ' open slots');
+  const count = slotCountText(countNow(), filter.value);
   if (get('#slot-count').textContent !== count) get('#slot-count').textContent = count;
   return children;
 }
@@ -353,9 +354,8 @@ function updateStrip() {
   const next = new Map(lines.map(line => [line.id, line]));
   const changes = lines.filter(line => lastLines.get(line.id)?.label !== line.label).map(line => line.title + ' · ' + line.label);
   for (const [id, line] of lastLines) {
-    if (!next.has(id) && ['released', 'rejected', 'removed'].includes(wall.latest.get(id)?.kind)) {
-      changes.push(line.title + (wall.latest.get(id).kind === 'removed' ? ' · Removed' : ' · Slot reopened'));
-    }
+    // Removals are not announced: a removed piece simply leaves the wall.
+    if (!next.has(id) && ['released', 'rejected'].includes(wall.latest.get(id)?.kind)) changes.push(line.title + ' · Slot reopened');
   }
   if (changes.length) get('#announcement').textContent = changes.join('. ');
   lastLines = next;
@@ -391,12 +391,6 @@ function display(frame = null, end = false, arrivals = []) {
     ], { duration: 850 });
     return node;
   });
-  for (const former of frame?.former ?? []) {
-    const node = element('li', undefined, 'former-print');
-    node.append(element('p', 'Historical impression · ' + former.item_id.toUpperCase(), 'card-index'),
-      element('h3', former.title || former.item_id), element('p', placedBy(deskCreditName(former.handle))));
-    nodes.push(node);
-  }
   const mounts = [];
   if (liveLayout) for (const row of pendingMarkers()) {
     const node = element('li', undefined, 'slot-card pending-slot');
@@ -497,6 +491,7 @@ const pollDesk = watch(async signal => {
   const page = await readJson(url, signal);
   if (signal.aborted) return;
   const before = new Set(wall.panels.map(p => p.id));
+  if (page.events?.some(e => ['accepted', 'removed', 'released', 'rejected'].includes(e?.kind)) && board) void readBoard();
   wall.activity(page);
   if (wall.index) display(null, false, wall.panels.filter(p => !before.has(p.id)).map(p => p.id));
 }, () => {
@@ -525,3 +520,14 @@ document.addEventListener('visibilitychange', syncServices);
 window.addEventListener('pagehide', () => { pollIndex(false); pollDesk(false); void people.enable(false); });
 window.addEventListener('pageshow', syncServices);
 syncServices();
+
+// The count line reads the public desk board once at load (and again after a placement event).
+async function readBoard() {
+  try {
+    board = await readJson(desk('board'), AbortSignal.timeout(8000));
+  } catch {
+    // Keep an earlier successful read; with none, the line shows built panels only.
+  }
+  if (wall.index && !replayFrame) display();
+}
+void readBoard();

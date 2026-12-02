@@ -234,15 +234,14 @@ async function interactions(browser, width) {
     await page.locator('#play').click(); await page.clock.fastForward(280);
     await page.locator('#play').click(); assert.ok(Number(await page.inputValue('#scrubber')) > 0);
     const max = Number(await page.locator('#scrubber').getAttribute('max'));
-    const formerAt = Date.parse(history.items.find(r => r.removed_at).accepted_at);
-    const formerStep = base.panels.filter(p => Date.parse(p.addedAt) < formerAt &&
-      !history.items.some(r => r.item_id === p.id && !r.removed_at)).length + 1;
     await seek(page, 1);
     assert.match(await text(page, '#replay-event'), /Placed by @msanchezgrice/);
-    await seek(page, formerStep);
-    assert.match(await text(page, '.former-print'), /Placed by ~pilot-builder/);
-    assert.match(await text(page, '#replay-event'), /Placed by ~pilot-builder/);
-    await seek(page, formerStep + 1); assert.equal(await page.locator('.former-print').count(), 0);
+    // Removed installations never appear in the public replay.
+    for (let i = 0; i <= max; i++) {
+      await seek(page, i);
+      assert.doesNotMatch(await text(page, '#replay-event'), /Removed|~pilot-builder/);
+      assert.equal(await page.locator('.former-print').count(), 0);
+    }
     await seek(page, max); assert.deepEqual(await ids(page), publishedIds);
     assert.equal(await page.locator('.slot-card').count(), liveSlots);
     const liveEasel = await page.locator('#inspect-feature').getAttribute('href');

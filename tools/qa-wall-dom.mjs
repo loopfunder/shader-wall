@@ -147,8 +147,8 @@ if (!width) {
   const scrub = $('#scrubber');
   const seek = n => {scrub.value=n; scrub.dispatchEvent(new w.Event('input'));};
   let former = false;
-  for (let i=0;i<=Number(scrub.max);i++) {seek(i);former ||= Boolean($('.former-print')); }
-  assert.ok(former); assert.deepEqual(ids(),liveCards); assert.equal($('#inspect-feature').hash,easel);
+  for (let i=0;i<=Number(scrub.max);i++) {seek(i);former ||= Boolean($('.former-print')) || /Removed/.test($('#replay-event').textContent); }
+  assert.ok(!former); assert.deepEqual(ids(),liveCards); assert.equal($('#inspect-feature').hash,easel);
   for (const rate of [1,4,16]) {
     seek(0); $('#speed').value = String(rate); $('#speed').dispatchEvent(new w.Event('change'));
     $('#play').click(); assert.equal($('#play').textContent,'Pause');

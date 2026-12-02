@@ -23,9 +23,9 @@ const index = JSON.parse(await readFile(new URL('panels/index.json', root), 'utf
 const replay = planReplay(index.panels, timeline?.project === project ? timeline : null);
 const frames = Array.from({ length: replay.steps.length + 1 }, (_, i) => {
   const frame = replay.frame(i), event = replay.steps[i - 1];
-  const caption = event ? event.row.item_id.toUpperCase() + ' · ' + (event.remove ? 'Removed' : event.byline) : 'Before the first print';
+  const caption = event ? event.row.item_id.toUpperCase() + ' · ' + event.byline : 'Before the first print';
   return {
-    art: frame.panels.map(p => p.id), former: frame.former.map(r => ({ id: r.item_id, title: r.title, byline: frame.placements.get(r.item_id) })),
+    art: frame.panels.map(p => p.id), former: [],
     caption, date: event?.date ? new Date(event.date).toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : i ? 'Date unrecorded' : '',
     count: frame.count
   };
