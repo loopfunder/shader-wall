@@ -1,0 +1,6 @@
+{
+  "id": "v006",
+  "title": "Current Curling Round the Corner",
+  "description": "Mint, honey, coral and indigo channels sweep across the panel on a slant, curling round the upper left corner. Each band runs unbroken from edge to edge.",
+  "expression": ["add", ["mul", 448, ["add", "x", "y"]], ["mul", "x", "y"]]
+}
