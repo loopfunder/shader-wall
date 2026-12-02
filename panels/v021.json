@@ -1,0 +1,6 @@
+{
+  "id": "v021",
+  "title": "Slipped Silver",
+  "description": "Across a diagonal break, broad bands of midnight, mint and coral shift into tilted ovals, like a reflection sliding out of register.",
+  "expression": ["add",["sin",["add",["add",["abs",["add","x",["mul",-263,"y"]]],["mul",194,["mod",["add","x",["mul",-263,"y"]],665]]],"y"]],["sin",["mul",240,"y"]]]
+}
