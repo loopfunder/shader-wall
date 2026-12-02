@@ -1,0 +1,6 @@
+{
+  "id": "v027",
+  "title": "Switchback on Brushed Indigo",
+  "description": "A track of coral chevrons climbs through brushed indigo and sea glass. Its sharp edges break at a gap halfway up the bend.",
+  "expression": ["mix",["add",78,["add",["mul",60,["sin",["mul",348,"y"]]],["mul",42,["sin",["add",["mul",756,"x"],["mul",1370,"y"]]]]]],["add",118,["mod",["add",["mul",560,"x"],["mul",350,["abs",["add","y",["mul",92,["sin",["mul",80,"x"]]]]]]],136]],["mul",8192,["min",["add",59,["mul",-256,["abs",["add","y",["mul",92,["sin",["mul",80,"x"]]]]]]],["add",["abs",["add",-54,"x"]],-27]]]]
+}
