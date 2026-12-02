@@ -1,4 +1,5 @@
-import { handle, project, validSlot } from './live.js';
+import { githubName } from './credits.js';
+import { project, validSlot } from './live.js';
 
 const clamp = value => Math.max(0, Math.min(1, value));
 
@@ -15,7 +16,7 @@ export function peers(state) {
     if (!row || row.key === state.selfKey || !Number.isFinite(row.x) || !Number.isFinite(row.y)) continue;
     const band = Math.min(32, Math.max(0, Math.floor(row.y)));
     const id = validSlot(row.slot) ? row.slot : 'v' + String(band + 1).padStart(3, '0');
-    markers.push({ id, x: clamp(row.x), y: clamp(row.y - Number(id.slice(1)) + 1), label: handle(row.handle) || 'a visitor' });
+    markers.push({ id, x: clamp(row.x), y: clamp(row.y - Number(id.slice(1)) + 1), label: githubName(row.handle) || 'a visitor' });
     if (markers.length === 50) break;
   }
   const count = Number.isSafeInteger(state.count) && state.count >= 0 ? state.count : null;

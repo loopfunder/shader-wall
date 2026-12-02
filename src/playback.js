@@ -1,4 +1,4 @@
-import { byline, desk, project, readJson } from './live.js';
+import { desk, project, readJson } from './live.js';
 import { planReplay } from './replay.js';
 
 const $ = id => document.getElementById(id);
@@ -20,7 +20,7 @@ export function playback({ snapshot, draw, changeMode, reduced }) {
     const frame = plan.frame(n), event = plan.steps[n - 1];
     $('replay-date').textContent = event?.date ? dateFormat.format(new Date(event.date)) + ' UTC' : n ? 'Date unrecorded' : 'Before the first print';
     $('replay-count').textContent = frame.count + (frame.count === 1 ? ' print' : ' prints');
-    $('replay-event').textContent = event ? [event.row.item_id.toUpperCase(), event.remove ? 'Removed' : byline(event.row.handle)].join(' · ') : '';
+    $('replay-event').textContent = event ? [event.row.item_id.toUpperCase(), event.remove ? 'Removed' : event.byline].join(' · ') : '';
     slider.setAttribute('aria-valuetext', [$('replay-date'), $('replay-count'), $('replay-event')].map(el => el.textContent).filter(Boolean).join(', '));
     draw(frame, n === plan.steps.length, animate && !event?.remove ? event?.row.item_id : null);
   }

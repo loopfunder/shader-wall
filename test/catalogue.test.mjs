@@ -27,7 +27,7 @@ test('a workshop card renders the numbered study, sizing, requirements and desti
   assert.equal(card.all('img')[0].src, item.detail.preview);
   assert.equal(card.all('h3')[0].textContent, item.title);
   const copy = ['p', 'summary', 'li'].flatMap(tag => card.all(tag).map(node => node.textContent)).join(' ');
-  for (const text of ['V030', 'showcase', '28 min', 'heavy', item.detail.summary, item.detail.effort.why, ...item.detail.needs]) {
+  for (const text of ['V030', 'showcase', '28 min', 'heavy effort', item.detail.summary, item.detail.effort.why, ...item.detail.needs]) {
     assert.ok(copy.includes(text), text);
   }
   assert.equal(card.all('a')[0].href, link + '?claim=v030');

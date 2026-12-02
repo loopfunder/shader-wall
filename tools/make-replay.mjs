@@ -3,7 +3,8 @@ import { mkdtemp, mkdir, readFile, rm, writeFile, copyFile } from 'node:fs/promi
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { desk, byline, project } from '../src/live.js';
+import { panelByline } from '../src/credits.js';
+import { desk, project } from '../src/live.js';
 import { planReplay } from '../src/replay.js';
 import { compile, render, PALETTE } from '../src/paint.js';
 
@@ -22,15 +23,15 @@ const index = JSON.parse(await readFile(new URL('panels/index.json', root), 'utf
 const replay = planReplay(index.panels, timeline?.project === project ? timeline : null);
 const frames = Array.from({ length: replay.steps.length + 1 }, (_, i) => {
   const frame = replay.frame(i), event = replay.steps[i - 1];
-  const caption = event ? event.row.item_id.toUpperCase() + ' · ' + (event.remove ? 'Removed' : byline(event.row.handle)) : 'Before the first print';
+  const caption = event ? event.row.item_id.toUpperCase() + ' · ' + (event.remove ? 'Removed' : event.byline) : 'Before the first print';
   return {
-    art: frame.panels.map(p => p.id), former: frame.former.map(r => ({ id: r.item_id, title: r.title })),
+    art: frame.panels.map(p => p.id), former: frame.former.map(r => ({ id: r.item_id, title: r.title, byline: frame.placements.get(r.item_id) })),
     caption, date: event?.date ? new Date(event.date).toISOString().slice(0, 16).replace('T', ' ') + ' UTC' : i ? 'Date unrecorded' : '',
     count: frame.count
   };
 });
 const art = index.panels.map(p => ({
-  id: p.id, title: p.title, credit: byline(p.author), pixels: Array.from(render(compile(p.expression)))
+  id: p.id, title: p.title, byline: panelByline(p), pixels: Array.from(render(compile(p.expression)))
 }));
 const scratch = await mkdtemp(fileURLToPath(new URL('.replay-frames-', root)));
 try {

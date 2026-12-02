@@ -39,6 +39,21 @@ test('authorFrom honours Builder only from the desk App and parseLog uses the ne
   assert.deepEqual(parseLog(''), {});
 });
 
+test('GitHub account evidence belongs to the exact file addition', () => {
+  const addition = 'af3f8e2e33a84f115551eb07dde2593c90fda19f';
+  const raw = 'msanchezgrice';
+  const entry = { id: 'v001', text: seed, spec, email: raw + '@users.noreply.github.com' };
+  const panel = (data) => buildPanelsIndex([data]).index.panels[0];
+  assert.deepEqual(panel({ ...entry, addition }).githubAuthor, { login: raw, id: 1461711 });
+  for (const data of [
+    entry, { ...entry, addition: '0'.repeat(40) },
+    { ...entry, addition, id: 'v007', text: seed.replace('v001', 'v007') },
+  ]) {
+    assert.equal(panel(data).author, raw);
+    assert.equal(panel(data).githubAuthor, undefined);
+  }
+});
+
 function historyFixture() {
   const cwd = mkdtempSync(join(import.meta.dirname, '../.history-registry-'));
   const run = (email, date, ...args) => execFileSync('git',
@@ -87,6 +102,7 @@ test('real history distinguishes edits and missing slots from additions', { skip
     commit(BOB, '2026-02-02T00:00:00Z', 'Edit v004');
     assert.equal(authorFrom(addedBy('v004.json', cwd)), 'alice');
     assert.deepEqual(addedBy('v033.json', cwd), {});
+    assert.deepEqual(addedBy('v001.json', cwd), {}, 'an absent slot has no adding commit');
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }

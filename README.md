@@ -9,16 +9,16 @@ render stats. Left and right arrow keys move between panels. Escape closes
 the viewer. Link directly to a panel with a fragment such as `#v001`.
 
 Choose **Present wall** for a full-window exhibition. It requests browser full screen
-where available. Select a credited print to visit its contributor page. The
+where available. Select a print with a linked byline to visit its artist’s profile. The
 presentation checks the published catalogue every 15 seconds while visible and
 keeps the last wall on screen if a refresh fails.
 
 For a screen capture, choose **Recording mode** and start your screen recorder.
-The print titles and credits stay visible. Tap the top right or press Escape
+Each print’s title and artist stay visible. Tap the top right or press Escape
 to restore the controls, then choose **Close wall** to return to the gallery.
 
 **Your name beside a Shader Wall panel**  
-The gallery shows your public handle beside the accepted panel when visitors open the picture it draws. The credit stays with that panel and appears on your contributor page.
+Your name appears beside your accepted print in the gallery and on the recording wall. Visitors can open your profile from the print when one is available.
 
 [Add a piece with your own agent](https://loopfunder.com/help-build/shader-wall)
 
@@ -48,10 +48,27 @@ npm run serve
 ```
 
 Open `http://localhost:8080/`. Regenerate the index after editing a panel.
-The `--no-history` preview mode gives the three seeds creator credit and uses
-`unknown` for other contributions. The Pages workflow generates the real
-index from the commit that most recently added each file, using the same
-attribution rules as the desk. The index is a generated artifact.
+The `--no-history` preview shows the creator’s plain name on the three seed
+prints and uses `unknown` for the other panel authors. For Pages, the
+registry reads the latest commit that added each file and the desk App’s
+builder trailer where present. The index is a generated artifact.
+
+### GitHub attribution
+
+The index keeps the original `author` on each panel. Desk additions with the
+App’s builder trailer automatically display `~handle` and link to the project
+contributor page. For other additions, an unconfirmed Git name stays plain.
+The registry reports these names during the build. A confirmed GitHub account
+displays as `@login` and links to GitHub, including for seeds without desk pages.
+
+To confirm a new Git addition, find the slot’s latest addition SHA with
+`git log -1 --topo-order --diff-filter=A --format=%H -- panels/vNNN.json`. Read
+`GET https://api.github.com/repos/loopfunder/shader-wall/commits/<sha>`.
+Check the returned SHA, the exact path with status `added`, and a top-level
+`author` of type `User` with a numeric ID and login. Record those values and
+slots in `verifiedAdditions` in `tools/registry/registry-format.mjs`.
+A re-added slot needs its own evidence. If an artist renames their account,
+refresh the login against the recorded GitHub ID. Builds use this record offline.
 
 ## Checks and deployment
 

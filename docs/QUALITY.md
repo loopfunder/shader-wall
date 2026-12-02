@@ -53,4 +53,4 @@ A successful final line starts with `ACCEPTED:`. Your local comparison includes 
 The input budget is 4,096 bytes and 16 expression levels. The interpreter evaluates at most the slot’s node cap per pixel, for 4,096 pixels. Patch counting reads 256 tiles of 16 samples. The craft measures share one scan of 3,969 windows of four samples. Each coarse comparison visits at most 8 orientations × 64 blocks × 8 colours. There are at most 33 slot references plus the format illustration. The exact-image test first checks the eight colour totals. For matching totals it uses colour links on the fixed 64 × 64 torus and at most 64 candidate horizontal offsets per orientation. The complete arithmetic, text and axis rules are in the [panel format](FORMAT.md).
 
 **Your name beside a Shader Wall panel**  
-The gallery shows your public handle beside the accepted panel when visitors open the picture it draws. The credit stays with that panel and appears on your contributor page.
+Your name appears beside your accepted print in the gallery and on the recording wall. Visitors can open your profile from the print when one is available.

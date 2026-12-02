@@ -16,7 +16,7 @@ try {
     frame.src = '../index.html?width=' + width + '#v001';
     await new Promise(resolve => frame.addEventListener('load', resolve, { once: true }));
     const doc = frame.contentDocument;
-    const dialog = doc.querySelector('dialog');
+    const dialog = doc.querySelector('#viewer');
     for (let attempt = 0; !dialog.open && attempt < 100; attempt++) {
       await new Promise(resolve => setTimeout(resolve, 20));
     }

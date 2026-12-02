@@ -9,12 +9,13 @@ test('the gallery offers the live presentation with recording and exit controls'
   }
 });
 
-test('tiles link to the credited contributor or retain the unknown credit as plain text', async () => {
+test('presentation profiles follow the source of the panel credit', async () => {
   const { profileUrl } = await import('../src/presentation.js');
-  const base = 'https://loopfunder.com/help-build/shader-wall/by/';
-  assert.equal(profileUrl('~iris'), base + '~iris');
-  assert.equal(profileUrl('lin'), base + 'lin');
-  assert.equal(profileUrl('unknown'), null);
+  const author = 'msanchezgrice';
+  assert.equal(profileUrl({ author }), null, 'a Git name has no known profile');
+  assert.equal(profileUrl({ author, githubAuthor: { login: author, id: 1461711 } }), 'https://github.com/' + author);
+  assert.equal(profileUrl({ author: '~iris' }), 'https://loopfunder.com/help-build/shader-wall/by/~iris');
+  assert.equal(profileUrl({ author: 'unknown' }), null);
 });
 
 test('the recording surface has a touch-accessible way to bring controls back', () => {

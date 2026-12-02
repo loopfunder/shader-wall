@@ -1,12 +1,10 @@
+import { panelByline, profileUrl } from './credits.js';
+
+export { profileUrl };
 const INTERVAL = 15_000;
 
-export function profileUrl(author) {
-  if (!author || author === 'unknown') return null;
-  return 'https://loopfunder.com/help-build/shader-wall/by/' + encodeURIComponent(author);
-}
-
 function makeTile(panel) {
-  const profile = profileUrl(panel.author);
+  const profile = profileUrl(panel);
   const tile = document.createElement(profile ? 'a' : 'div');
   tile.className = 'wall-tile';
   if (profile) tile.href = profile;
@@ -16,7 +14,7 @@ function makeTile(panel) {
   const title = document.createElement('strong');
   title.textContent = panel.title;
   const credit = document.createElement('span');
-  credit.textContent = 'By ' + panel.author;
+  credit.textContent = panelByline(panel);
   tile.append(art, title, credit);
   return tile;
 }
@@ -40,7 +38,7 @@ export function enablePresentation(initial) {
       throw new Error('Unavailable wall');
     }
     const prints = index.panels;
-    const key = JSON.stringify(prints.map(p => [p.id, p.title, p.author, p.preview]));
+    const key = JSON.stringify(prints.map(p => [p.id, p.title, p.author, p.githubAuthor, p.preview]));
     if (snapshot !== key) {
       const focused = document.activeElement.dataset.print;
       const children = prints.map(panel => {

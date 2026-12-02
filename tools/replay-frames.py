@@ -63,7 +63,8 @@ for i, frame in enumerate(data["frames"]):
             draw.rectangle((left, y + 6, left + side, y + 6 + side), outline=muted, width=2)
             draw.text((left + side / 2, y + side / 2), "Former print", anchor="mm", font=small, fill=muted)
         draw.text((x + 3, y + side + 16), fit(draw, panel["title"], cw - 12, label), font=label, fill=ink)
-        draw.text((x + 4, y + side + 42), panel["id"].upper(), font=small, fill=muted)
+        credit = f'{panel["id"].upper()} · {panel["byline"]}'
+        draw.text((x + 4, y + side + 42), fit(draw, credit, cw - 12, small), font=small, fill=muted)
     draw.line((40, 730, width - 40, 730), fill=rule)
     draw.text((40, 748), f'{frame["count"]} print' + ("" if frame["count"] == 1 else "s"), font=body, fill=ink)
     draw.text((width - 40, 754), "Loopfunder  /  Shader Wall", anchor="ra", font=small, fill=muted)

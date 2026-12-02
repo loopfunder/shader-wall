@@ -75,15 +75,20 @@ const seek = (page, step) => page.locator('#scrubber').evaluate((el, n) => { el.
 const within = async page => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'wall width');
 
 async function interactions(browser, width) {
+  let actor = '~loom';
   let index = base, seq = 1, state = null, kind = null, offline = false;
   const slot = base.openSlots[0], id = slot.item_id, at = '2026-12-01T19:00:00Z';
   const { page, context, errors, requests } = await openWall(browser, { width, reduced: width === 375,
     index: () => index, remote(url) {
+      if (url.href === 'https://github.com/msanchezgrice' ||
+          url.href === 'https://loopfunder.com/help-build/shader-wall/by/~sol-seed-f') {
+        return { contentType: 'text/html', body: '<title>Profile destination</title>' };
+      }
       if (url.href === timelineURL) return { json: history };
       if (url.href === presenceURL) return { contentType: 'text/javascript', body: fakePresence };
       if (url.origin !== 'https://loopfunder.com' || url.searchParams.get('action') !== 'activity') return;
       if (offline) return { status: 503, body: '' };
-      const row = { item_id: id, handle: '~loom', title: slot.title };
+      const row = { item_id: id, handle: actor, title: slot.title };
       return { json: { now: at, cursor: String(seq),
         events: kind ? [{ ...row, seq, kind, at }] : [], live: state ? [{ ...row, state, since: at }] : [] } };
     } });
@@ -93,13 +98,53 @@ async function interactions(browser, width) {
     await page.locator('.slot-card summary').first().waitFor();
     await within(page);
     assert.deepEqual(await ids(page), publishedIds);
+    const expectedName = p => p.githubAuthor ? '@' + p.githubAuthor.login : p.author;
+    for (const panel of base.panels) {
+      const credit = 'By ' + expectedName(panel);
+      const art = page.locator('.art-card[href="#' + panel.id + '"]');
+      assert.equal(await art.locator('.byline').innerText(), credit);
+      await art.click();
+      assert.equal(await text(page, '#panel-author'), credit);
+      const destination = panel.githubAuthor ? 'https://github.com/' + panel.githubAuthor.login :
+        panel.author.startsWith('~') ? 'https://loopfunder.com/help-build/shader-wall/by/' + panel.author : null;
+      const authorLink = page.locator('#panel-author a');
+      if (destination) assert.equal(await authorLink.getAttribute('href'), destination);
+      else assert.equal(await authorLink.count(), 0);
+      await page.locator('#close-panel').click();
+      await page.waitForFunction(() => !document.querySelector('#viewer').open);
+      assert.ok(await art.evaluate(el => el === document.activeElement));
+    }
+    await page.locator('#inspect-feature').click();
+    assert.ok((await text(page, '#feature-credit')).startsWith(await text(page, '#panel-author') + ' · '));
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('#viewer').open);
+    for (const [id, destination] of [
+      ['v001', 'https://github.com/msanchezgrice'],
+      ['v004', 'https://loopfunder.com/help-build/shader-wall/by/~sol-seed-f'],
+    ]) {
+      await page.locator('#present-wall').click();
+      await page.locator('#record-wall').click();
+      for (const panel of base.panels) {
+        const tile = page.locator('.wall-tile[data-print="' + panel.id + '"]');
+        assert.equal(await tile.locator('span').innerText(), 'By ' + expectedName(panel));
+      }
+      await page.locator('.wall-tile[data-print="' + id + '"]').click();
+      await page.waitForURL(destination);
+      assert.equal(await page.title(), 'Profile destination');
+      await page.goBack();
+      await page.locator('.art-card').first().waitFor({ state: 'attached' });
+      if (await page.locator('#presentation').isVisible()) {
+        if (await page.locator('#restore-wall').isVisible()) await page.locator('#restore-wall').click();
+        await page.locator('#close-wall').click();
+      }
+    }
     assert.equal(await page.locator('.slot-card').count(), base.openSlots.length);
     for (const item of base.openSlots) {
       const card = page.locator('.slot-card[data-slot="' + item.item_id + '"]');
       assert.equal(await card.evaluate(el => el.parentElement.id), 'gallery');
       assert.equal(await card.locator('a').getAttribute('href'), 'https://loopfunder.com/help-build/shader-wall?claim=' + item.item_id);
       assert.match(await card.textContent(), new RegExp(item.detail.tier));
-      assert.match(await card.textContent(), new RegExp(item.detail.effort.minutes + ' min'));
+      assert.ok((await card.textContent()).includes(item.detail.effort.minutes + ' min · ' + item.detail.effort.model + ' effort'));
       assert.equal(await card.locator('img').getAttribute('src'), item.detail.preview);
     }
     if (width === 375) {
@@ -107,7 +152,7 @@ async function interactions(browser, width) {
       await page.getByRole('button', { name: 'Show visitors' }).click();
     }
     await page.waitForFunction(() => window.joined === 'shader-wall');
-    assert.equal(await page.locator('.visitor-pin').count(), 1);
+    assert.equal(await page.locator('.visitor-pin').getAttribute('aria-label'), '@fern at V001');
     assert.equal(await text(page, '#people-count'), '2 people here');
     const card = page.locator('.slot-card[data-slot="' + id + '"]');
     await card.locator('summary').focus(); await page.keyboard.press('Enter');
@@ -124,18 +169,25 @@ async function interactions(browser, width) {
       await page.clock.fastForward(16000);
       await page.waitForFunction(() => document.readyState === 'complete');
     }
+    actor = 'fern';
+    for (const [next, label] of [['claimed', 'Claimed by fern'], ['submitted', 'Being checked · @fern']]) {
+      await tick(next, next);
+      await card.getByText(label, { exact: true }).waitFor();
+      assert.ok((await text(page, '#activity-list')).includes(label));
+    }
+    actor = '~loom';
     for (const [next, event] of [['claimed','claimed'], ['submitted','submitted'], ['checked',null], ['agreeing',null], [null,'released'], ['claimed','claimed'], [null,'rejected'], [null,'accepted']]) {
       await tick(next, event);
       await page.waitForFunction(([id, label]) => document.querySelector('.slot-card[data-slot="'+id+'"]').dataset.state === label,
         [id, next || (event === 'accepted' ? 'accepted' : 'open')]);
       assert.equal(await card.locator('a').isVisible(), !next && event !== 'accepted');
       if (next) {
-        assert.match(await text(page, '#activity-list'), /~loom/);
+        if (next !== 'agreeing') assert.match(await text(page, '#activity-list'), /~loom/);
         assert.match(await card.locator('summary').innerText(), next === 'claimed' ? /Claimed by ~loom/ : /Being checked/);
         if (width === 375) assert.equal(await card.evaluate(el => el.getAnimations().length), 0);
       }
     }
-    const panel = { ...base.panels[0], id, title: 'Fresh impression', author: '~loom' };
+    const panel = { ...base.panels[0], id, githubAuthor: undefined, title: 'Fresh impression', author: '~loom' };
     index = { ...base, panels: [...base.panels, panel], openSlots: base.openSlots.slice(1) };
     offline = true;
     await page.clock.fastForward(16000);
@@ -161,7 +213,11 @@ async function interactions(browser, width) {
     await page.locator('#play').click(); assert.ok(Number(await page.inputValue('#scrubber')) > 0);
     const max = Number(await page.locator('#scrubber').getAttribute('max'));
     const formerStep = base.panels.filter(p => !history.items.some(r => r.item_id === p.id && !r.removed_at)).length + 1;
-    await seek(page, formerStep); assert.match(await text(page, '.former-print'), /pilot-builder/);
+    await seek(page, 1);
+    assert.match(await text(page, '#replay-event'), /Placed by @msanchezgrice/);
+    await seek(page, formerStep);
+    assert.match(await text(page, '.former-print'), /Placed by ~pilot-builder/);
+    assert.match(await text(page, '#replay-event'), /Placed by ~pilot-builder/);
     await seek(page, formerStep + 1); assert.equal(await page.locator('.former-print').count(), 0);
     await seek(page, max); assert.deepEqual(await ids(page), publishedIds);
     assert.equal(await page.locator('.slot-card').count(), liveSlots);
@@ -173,7 +229,7 @@ async function interactions(browser, width) {
     assert.ok(requests.some(([,url]) => /&since=/.test(url)));
     assert.ok(requests.every(([method]) => method === 'GET'));
     await within(page); assert.deepEqual(errors, []);
-    console.log(width + 'px: slot cards, live transitions, fallback arrival, detail, presence, replay and return passed');
+    console.log(width + 'px: all ' + base.panels.length + ' print bylines, profile clicks and returns, recording, effort, lease/PR markers, presence and replay passed');
   } finally { await context.close(); }
 }
 
@@ -194,4 +250,5 @@ try {
     assert.deepEqual(errors, []);
     console.log('Offline replay deep link, slot deep link and original 320/375 phone checks passed');
   } finally { await context.close(); }
+  assert.equal(browser.contexts().length, 0);
 } finally { await browser.close(); }

@@ -1,6 +1,7 @@
 import { compile, PALETTE, render, SIZE } from './paint.js';
 
-import { Wall, watch, readJson, desk, stateLabel, byline, relativeTime } from './live.js';
+import { deskCreditName, panelByline, panelName, placedBy, profileUrl } from './credits.js';
+import { Wall, watch, readJson, desk, stateLabel, relativeTime } from './live.js';
 import { presence, focusPoint } from './presence.js';
 import { playback } from './playback.js';
 import { enablePresentation } from './presentation.js';
@@ -73,7 +74,7 @@ function createCard(panel) {
   const facts = element('div', undefined, 'card-facts');
   facts.id = `facts-${panel.id}`;
   link.setAttribute('aria-describedby', facts.id);
-  facts.append(element('p', `By ${panel.author}`, 'byline'),
+  facts.append(element('p', panelByline(panel), 'byline'),
     element('p', `${panel.stats.colours} colours · ${panel.stats.nodes} nodes`, 'card-numbers'));
   facts.append(element('span', '', 'placement'));
   info.append(label, title, facts);
@@ -98,7 +99,7 @@ function hangPrint() {
   draw(canvas, panel.pixels);
   canvas.setAttribute('aria-label', `${panel.title}. ${panel.description}`);
   get('#feature-title').textContent = panel.title;
-  get('#feature-credit').textContent = `By ${panel.author} · ${panel.stats.nodes} nodes · ${panel.stats.colours} colours`;
+  get('#feature-credit').textContent = `${panelByline(panel)} · ${panel.stats.nodes} nodes · ${panel.stats.colours} colours`;
   get('#feature-id').textContent = `Plate ${panel.id.toUpperCase()}`;
   featureLink.href = '#' + panel.id;
   featureLink.dataset.slot = panel.id;
@@ -145,7 +146,13 @@ function syncViewer() {
   people.move(focusPoint(panel.id));
   get('#panel-position').textContent = `${panel.id.toUpperCase()} / ${selected + 1} of ${panels.length}`;
   get('#panel-title').textContent = panel.title;
-  get('#panel-author').textContent = 'By ' + panel.author;
+  const author = get('#panel-author');
+  const profile = profileUrl(panel);
+  if (profile) {
+    const link = element('a', panelName(panel));
+    link.href = profile;
+    author.replaceChildren('By ', link);
+  } else author.textContent = panelByline(panel);
   get('#panel-description').textContent = panel.description;
   renderInkStudy(document, get('#ink-list'), panel.pixels);
   const stats = get('#panel-stats');
@@ -319,6 +326,10 @@ function pendingMarkers() {
   return rows;
 }
 
+function placement(panel, event) {
+  return placedBy(event?.kind === 'accepted' ? deskCreditName(event.handle) : panelName(panel));
+}
+
 function updateStrip() {
   const lines = [];
   for (const item of wall.index.openSlots ?? []) {
@@ -330,7 +341,7 @@ function updateStrip() {
   }
   const arrivals = wall.panels.map(panel => {
     const event = wall.latest.get(panel.id);
-    return { id: panel.id, title: panel.title, label: byline(event?.kind === 'accepted' ? event.handle : panel.author),
+    return { id: panel.id, title: panel.title, label: placement(panel, event),
       at: event?.kind === 'accepted' ? event.at : wall.observed.get(panel.id) };
   }).sort((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0));
   lines.push(...arrivals.slice(0, 5));
@@ -366,7 +377,7 @@ function display(frame = null, end = false, arrivals = []) {
     const node = artNodes.get(panel);
     const row = wall.latest.get(panel.id);
     const placed = row?.kind === 'accepted' || wall.observed.has(panel.id) || Boolean(frame && !end);
-    node.querySelector('.placement').textContent = placed ? byline(row?.kind === 'accepted' ? row.handle : panel.author) : '';
+    node.querySelector('.placement').textContent = frame?.placements?.get(panel.id) ?? (placed ? placement(panel, row) : '');
     if (arrivals?.includes(panel.id) && !reduced.matches) node.animate([
       { opacity: .3, transform: 'translateY(-10px)', outline: '3px solid var(--accent)' },
       { opacity: 1, transform: 'none', outline: '0 solid transparent' }
@@ -376,7 +387,7 @@ function display(frame = null, end = false, arrivals = []) {
   for (const former of frame?.former ?? []) {
     const node = element('li', undefined, 'former-print');
     node.append(element('p', 'Historical impression · ' + former.item_id.toUpperCase(), 'card-index'),
-      element('h3', former.title || former.item_id), element('p', byline(former.handle)));
+      element('h3', former.title || former.item_id), element('p', placedBy(deskCreditName(former.handle))));
     nodes.push(node);
   }
   if (!frame || end) for (const row of pendingMarkers()) {

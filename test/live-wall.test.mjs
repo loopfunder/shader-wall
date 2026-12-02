@@ -11,15 +11,15 @@ const index = { panels: ['v001','v002','v003','v004','v005','v006'].map(id => ({
 const id = 'v007', since = '2026-12-01T17:00:00Z', name = '~loom';
 const piece = { id, author: name, title: 'Folded bands', expression: 'x' };
 const page = (seq, state, kind) => ({ now: since, cursor: String(seq),
-  live: state ? [{ item_id: id, title: 'Print study', state, since, handle: name }] : [],
-  events: kind ? [{ item_id: id, seq, kind, at: since, handle: name }] : [] });
+  live: state ? [{ item_id: id, title: 'Print study', state, since, handle: state === 'agreeing' ? null : name }] : [],
+  events: kind ? [{ item_id: id, seq, kind, at: since, handle: state === 'agreeing' ? null : name }] : [] });
 
 test('live lease, review, publication, withdrawal and delayed replacement', () => {
   const wall = new Wall();
   wall.publish({ panels: [] });
   for (const [seq, state] of ['claimed', 'submitted', 'checked', 'agreeing'].entries()) {
     wall.activity(page(seq, state, seq < 2 ? state : null));
-    assert.equal(stateLabel(wall.marker(id)), seq ? 'Being checked · ~loom' : 'Claimed by ~loom');
+    assert.equal(stateLabel(wall.marker(id)), state === 'agreeing' ? 'Being checked' : seq ? 'Being checked · ~loom' : 'Claimed by ~loom');
   }
   wall.activity(page(5, null, 'accepted'));
   assert.equal(stateLabel(wall.marker(id)), 'Accepted · awaiting print');
@@ -114,6 +114,26 @@ test('optional presence filters self, limits points and leaves a pending join', 
   assert.equal(leaves, 1);
   assert.equal(peers({ enabled: true, visitors: Array(100).fill({ ...point, key: 'other' }) }).markers.length, 50);
   await presence(() => {}, async () => { throw Error(); }).enable(true);
+});
+
+test('a reservation does not verify a GitHub login, but a PR and signed-in presence do', () => {
+  assert.equal(stateLabel({ state: 'claimed', handle: 'fern' }), 'Claimed by fern');
+  assert.equal(stateLabel({ state: 'submitted', handle: 'fern' }), 'Being checked · @fern');
+  assert.equal(stateLabel({ state: 'checked', handle: '~fern' }), 'Being checked · ~fern');
+  assert.equal(stateLabel({ state: 'agreeing', handle: 'fern' }), 'Being checked');
+  const labels = peers({ enabled: true, visitors: ['fern', null, '@fern', '~fern'].map(handle =>
+    ({ key: 'other', x: .5, y: .5, handle })) }).markers.map(m => m.label);
+  assert.deepEqual(labels, ['@fern', 'a visitor', 'a visitor', 'a visitor']);
+});
+
+test('replay captions distinguish historical desk credits and offline Git authors', () => {
+  const panels = [
+    { id: 'v001', author: 'fern' }, { id: 'v002', author: 'fern', githubAuthor: { login: 'fern', id: 27 } },
+  ];
+  const items = [{ item_id: 'v001', handle: 'fern', accepted_at: since, removed_at: '2026-12-01T18:00:00Z' }];
+  const { steps } = planReplay(panels, { items });
+  assert.deepEqual(steps.map(s => s.byline), ['Placed by @fern', 'Placed by @fern', 'Placed by @fern', 'Placed by fern']);
+  assert.deepEqual(steps.map(s => s.row.handle), ['fern', 'fern', 'fern', 'fern']);
 });
 
 test('a delayed presence join cannot restore markers or displace a newer session', async () => {

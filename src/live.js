@@ -1,15 +1,18 @@
+import { deskCreditName, reservationName } from './credits.js';
+
 export const project = 'shader-wall';
 export const desk = action => new URL('https://loopfunder.com/api/desk?' + new URLSearchParams({ action, project }));
 const inFlight = new Set(['claimed', 'submitted', 'checked', 'agreeing']);
 export const validSlot = id => typeof id === 'string' && /^v0(?:0[1-9]|[12]\d|3[0-3])$/.test(id);
-export const handle = value => typeof value === 'string' && /^[~@]?[a-z0-9][a-z0-9-]{0,38}$/i.test(value) ? value : '';
-export const byline = value => handle(value) && value !== 'unknown' ? 'Placed by ' + value : 'Placed · builder unrecorded';
 
 export function stateLabel(row) {
   if (!row) return '';
   if (row.kind === 'accepted') return 'Accepted · awaiting print';
-  const name = handle(row.handle);
-  if (row.state === 'claimed') return name ? 'Claimed by ' + name : 'Claimed';
+  if (row.state === 'claimed') {
+    const name = reservationName(row.handle);
+    return name ? 'Claimed by ' + name : 'Claimed';
+  }
+  const name = ['submitted', 'checked'].includes(row.state) ? deskCreditName(row.handle) : '';
   return 'Being checked' + (name ? ' · ' + name : '');
 }
 

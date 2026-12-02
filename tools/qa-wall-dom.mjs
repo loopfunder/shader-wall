@@ -29,7 +29,7 @@ if (!width) {
   w.HTMLDialogElement.prototype.close = function() { this.open = false; };
   const base = await json('panels/index.json'), timeline = await json('test/fixtures/wall-timeline.json');
   const slot = base.openSlots[0], id = slot.item_id;
-  const panel = { ...base.panels[0], id, title: 'A new print', author: '~loom' };
+  const panel = { ...base.panels[0], id, title: 'A new print', author: '~loom', githubAuthor: undefined };
   let index = base, seq = 0, state, kind, offline = false, timelineReads = 0;
   const requests = [], timers = new Map();
   globalThis.setTimeout = (fn, ms) => { timers.set(fn, ms); return fn; };
@@ -125,7 +125,7 @@ if (!width) {
     await poll(next,event);
     assert.equal(card.dataset.state,next || (event === 'accepted' ? 'accepted' : 'open'));
     assert.equal(card.querySelector('a').hidden, Boolean(next || event === 'accepted'));
-    if (next) assert.match($('#activity-list').textContent, /~loom/);
+    if (next && next !== 'agreeing') assert.match($('#activity-list').textContent, /~loom/);
     assert.ok(card.querySelector('details').open);
   }
   index = {...base, panels:[...base.panels,panel], openSlots:base.openSlots.slice(1)};

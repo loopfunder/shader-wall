@@ -11,11 +11,12 @@ try {
       reducedMotion: width === 375 ? 'reduce' : 'no-preference' });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    let rows = catalogue.panels.slice(0, 2);
+    const [first, second, third] = catalogue.panels;
+    let rows = [first, { ...second, githubAuthor: undefined }];
     let unavailable = false;
     await page.route('**/*', async route => {
       const url = new URL(route.request().url());
-      assert.equal(url.origin, 'http://wall.test');
+      if (url.origin !== 'http://wall.test') return route.abort();
       if (url.pathname === '/panels/index.json') {
         return unavailable ? route.fulfill({ status: 503 }) :
           route.fulfill({ json: { ...catalogue, panels: rows } });
@@ -33,7 +34,10 @@ try {
     const tiles = wall.locator('.wall-tile');
     assert.equal(await tiles.count(), 2);
     assert.equal(await tiles.first().getAttribute('href'),
-      'https://loopfunder.com/help-build/shader-wall/by/' + rows[0].author);
+      'https://github.com/msanchezgrice');
+    assert.equal(await tiles.first().locator('span').innerText(), 'By @msanchezgrice');
+    assert.equal(await tiles.nth(1).getAttribute('href'), null);
+    assert.equal(await tiles.nth(1).locator('span').innerText(), 'By msanchezgrice');
     const bounds = await wall.boundingBox();
     assert.ok(bounds.width >= width - 1 && bounds.x === 0);
     assert.ok(await wall.evaluate(el => el.scrollWidth <= el.clientWidth));
@@ -42,7 +46,7 @@ try {
     await wall.getByRole('button', { name: 'Show controls' }).focus();
     await page.keyboard.press('Enter');
     await wall.getByRole('button', { name: 'Close wall' }).waitFor();
-    rows = [catalogue.panels[1], { ...catalogue.panels[2], author: '~iris' }];
+    rows = [second, { ...third, author: '~iris', githubAuthor: undefined }];
     await page.clock.fastForward(16000);
     const arrival = wall.getByRole('link', { name: /iris/ });
     await arrival.waitFor();
@@ -70,6 +74,7 @@ try {
     await page.close();
     console.log(width + 'px presentation checks passed');
   }
+  assert.equal(browser.contexts().length, 0);
 } finally {
   await browser.close();
 }

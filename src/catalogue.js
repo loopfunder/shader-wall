@@ -24,8 +24,8 @@ export function createSlotCard(doc, item, destination) {
 
   const details = make(doc, 'details');
   const marker = make(doc, 'span', 'Open slot', 'slot-state');
-  const workload = ['light', 'standard', 'heavy'].includes(effort.model) ? ' · ' + effort.model + ' workload' : '';
-  label.append(make(doc, 'p', `About ${effort.minutes} min${workload}`, 'card-numbers'), marker);
+  const estimate = ['light', 'standard', 'heavy'].includes(effort.model) ? ' · ' + effort.model + ' effort' : '';
+  label.append(make(doc, 'p', `About ${effort.minutes} min${estimate}`, 'card-numbers'), marker);
   const list = make(doc, 'ul');
   for (const line of needs) list.append(make(doc, 'li', line));
   const link = make(doc, 'a', 'Claim this spot', 'slot-link');
