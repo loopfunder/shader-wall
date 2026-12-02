@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="160" height="160" viewBox="0 0 160 160">
 <title>v008 · starter composition study</title>
 <rect width="160" height="160" fill="#131920"/>
-<image x="16" y="6" width="128" height="128" image-rendering="pixelated" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAGFBMVEUUHSonNUY4S11NZXNwiICfrpXNxKRid3q+xvC/AAAAtUlEQVR42u3XSw6DMAxFURv/9r/jDlDVUgLEfqSVot5ppCMGCYlpOUlERFXVzMzdPSKCiIiZ+blOMGDdtQkciHS/B7bEDICn2xI4IF0db2gcOOv90BwRONB3ZEYC/b+O9joOXH/keAAjZgEgAgZ017eB3DXSIGBgSTQGsHIrgQMB9gfuABwMB6TUa0PjQKbWscaB2hP7TqA+aqzrOJB/Vo0F8sQMADfrJ3BALxsNYGNnYfD8BB6MN0G9tA+TeAAAAABJRU5ErkJggg=="/>
+<image x="16" y="6" width="128" height="128" image-rendering="pixelated" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAGFBMVEUUHSonNUY4S11NZXNwiICfrpXNxKRid3q+xvC/AAAAr0lEQVR42u3X3QqDMAxA4Wr/3v+NFxBxuqhNj9mg7NwWPrxobRPmi6KUpCwVqUpBmqR1PWAgN6cTHKjmfg/siRGAYm5PcCA2db6hOXDV+6E5IzjQdmQ8gfZfh77OgfuP9AcYMQqACAykj74N2K4RhcDAbMgHyN0tBAcq7A88ARQYB2JX24bmgCXtWHOg74n9JNA/aizrHLA/q3wBOzECMKm1ExxIt3kDbOzsGDyPwAuMN0G978vjXQAAAABJRU5ErkJggg=="/>
 <path d="M8 138h144" stroke="#57616b"/>
 <rect x="38.800000000000004" y="136" width="4" height="4" fill="#f1bf75"/>
 <g fill="#e8e6d9" font-family="monospace" font-size="11"><text x="8" y="153">v008</text><text x="152" y="153" text-anchor="end">starter</text></g></svg>
