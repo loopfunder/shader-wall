@@ -1,0 +1,6 @@
+{
+  "id": "v004",
+  "title": "Islands Where the Swells Cross",
+  "description": "Two wave trains cross at a shallow slant. Their crests gather into tilted plum and midnight islands, ringed by coral, honey and mint bands in four columns.",
+  "expression": ["add", ["sin", ["add", "x", ["mul", 96, "y"]]], ["sin", "x"]]
+}
