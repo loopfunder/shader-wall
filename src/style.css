@@ -92,7 +92,9 @@ dialog::backdrop{background:#102820bd}body:has(dialog[open]){overflow:hidden}
 #happening h3,#replay-panel h3{font-size:23px}#activity-list{margin:.45em 0 0;padding-left:1.25em;columns:2;column-gap:2em;font-size:14px}#activity-list li{break-inside:avoid}
 #replay-count,.placement,.slot-state,#people-count{font:12px/1.5 var(--mono);color:var(--accent)}.placement:empty{display:none}
 #replay-event,#replay-date,#history-note{font-size:14px}.former-print{display:grid;align-content:center;gap:8px;padding:24px;min-height:150px;border:2px dashed var(--line)}
-#open-slots{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 18px;padding-block:10px;border-block:1px solid var(--line)}#slots-title{font-size:22px}.gallery>.slot-card{align-self:start}.slot-card details{border:0;margin:0}.slot-heading{position:relative;cursor:pointer;padding:0}.slot-heading::marker{content:''}.slot-heading:after{content:'＋';position:absolute;right:-8px;top:-12px;color:var(--accent)}details[open]>.slot-heading:after{content:'−'}
+#open-slots{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 18px;padding-block:10px;border-block:1px solid var(--line)}#slots-title{font-size:22px}#early-heading{font-size:26px;margin:32px 0 14px;padding-top:16px;border-top:1px solid var(--line)}
+#wall-early-heading{font:24px/1.2 var(--serif)}
+.gallery>.slot-card{align-self:start}.slot-card details{border:0;margin:0}.slot-heading{position:relative;cursor:pointer;padding:0}.slot-heading::marker{content:''}.slot-heading:after{content:'＋';position:absolute;right:-8px;top:-12px;color:var(--accent)}details[open]>.slot-heading:after{content:'−'}
 .slot-state{display:inline-block;padding:2px 7px;background:var(--mat);border:1px solid var(--line)}
 .slot-card[data-state=claimed]{border:2px dashed var(--accent)}.slot-card:is([data-state=submitted],[data-state=checked],[data-state=agreeing]){outline:2px solid var(--accent)}
 .visitor-pin{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--accent);border:2px solid var(--surface);box-shadow:0 0 0 1px var(--ink);transform:translate(-50%,-50%);pointer-events:none}
@@ -108,15 +110,15 @@ dialog::backdrop{background:#102820bd}body:has(dialog[open]){overflow:hidden}
 .wall-bar h2{font:clamp(23px,3vw,38px)/1.1 Georgia,serif}
 #live-count,.wall-tile span{font:12px/1.45 var(--mono);color:#cbd8c7}
 #presentation button{min-height:44px;padding:0 12px;border:1px solid #829785;border-radius:3px;color:inherit;background:#203c30;font:inherit}
-#wall-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));align-content:center;gap:clamp(8px,1.4vw,20px);margin:auto 0}
+.wall-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));align-content:center;gap:clamp(8px,1.4vw,20px);margin:auto 0}
 .wall-tile{display:grid;grid-template-rows:1fr auto auto;align-items:center;min-width:0;background:#20362a;padding:clamp(8px,1vw,16px);text-decoration:none;overflow-wrap:anywhere}
 .wall-tile img{width:100%;height:min(30dvh,23vw);object-fit:contain;image-rendering:pixelated;margin-bottom:6px}
 .wall-tile strong{font:clamp(17px,1.7vw,26px)/1.15 Georgia,serif}
 #presentation.recording .wall-bar{display:none}
 #restore-wall{position:fixed;right:12px;top:12px;opacity:0}
 #restore-wall:focus-visible,#restore-wall:hover{opacity:1}
-@media(min-width:1000px){#wall-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:600px){#wall-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.wall-bar{flex-wrap:wrap}.wall-tile img{height:min(20dvh,39vw)}#presentation button{font-size:14px}}
+@media(min-width:1000px){.wall-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.wall-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wall-bar{flex-wrap:wrap}.wall-tile img{height:min(20dvh,39vw)}#presentation button{font-size:14px}}
 @media(prefers-reduced-motion:no-preference){.wall-tile{animation:hang-print .32s ease-out}@keyframes hang-print{from{opacity:.65}to{opacity:1}}}
 #record-help{margin:0;font:12px/1.45 var(--mono);color:#cbd8c7}
 #presentation.recording #record-help{display:none}

@@ -29,7 +29,8 @@ if (!width) {
   w.HTMLDialogElement.prototype.close = function() { this.open = false; };
   const base = await json('panels/index.json'), timeline = await json('test/fixtures/wall-timeline.json');
   const slot = base.openSlots[0], id = slot.item_id;
-  const panel = { ...base.panels[0], id, title: 'A new print', author: '~loom', githubAuthor: undefined };
+  const arrival = new Date(Math.max(...base.panels.map(p => Date.parse(p.addedAt))) + 60000).toISOString();
+  const panel = { ...base.panels[0], id, early: false, wallRank: 1, addedAt: arrival, title: 'A new print', author: '~loom', githubAuthor: undefined };
   let index = base, seq = 0, state, kind, offline = false, timelineReads = 0;
   const requests = [], timers = new Map();
   globalThis.setTimeout = (fn, ms) => { timers.set(fn, ms); return fn; };
@@ -43,7 +44,7 @@ if (!width) {
     }
     assert.equal(url.searchParams.get('action'), 'activity');
     if (offline) throw Error();
-    const row = { item_id: id, title: slot.title, handle: '~loom', at:'2026-12-01T18:00:00Z' };
+    const row = { item_id: id, title: slot.title, handle: '~loom', at:arrival };
     return { ok:true, json: () => ({ cursor:String(seq), live:state ? [{...row,state,since:row.at}] : [], events:kind ? [{...row,seq,kind}] : [] }) };
   };
   const $ = sel => document.querySelector(sel), all = sel => [...document.querySelectorAll(sel)];
@@ -82,7 +83,7 @@ if (!width) {
     const scrub = $('#scrubber');
     scrub.value = scrub.max;
     scrub.dispatchEvent(new w.Event('input'));
-    assert.deepEqual(ids(), base.panels.map(p => p.id));
+    assert.deepEqual(ids(), base.panels.toSorted((a, b) => a.wallRank - b.wallRank).map(p => p.id));
     $('#back-live').click(); await wait();
     assert.ok(requests.some(url => url.searchParams.get('action') === 'activity'));
     assert.equal(location.search, '');
@@ -90,7 +91,7 @@ if (!width) {
     console.log('375px DOM configuration passed: direct offline replay, empty opening, final collection and return to polling');
     process.exit(0);
   }
-  assert.deepEqual(ids(), base.panels.map(p => p.id));
+  assert.deepEqual(ids(), base.panels.toSorted((a, b) => a.wallRank - b.wallRank).map(p => p.id));
   if (width === 375) {
     assert.equal(w.presenceProject, undefined);
     $('#visitors').click(); await wait();
@@ -101,7 +102,7 @@ if (!width) {
   assert.equal($('.visitor-pin').closest('[data-slot]').dataset.slot, 'v001');
   for (const item of base.openSlots) {
     const card = $('.slot-card[data-slot="'+item.item_id+'"]');
-    assert.equal(card.parentElement.id, 'gallery', 'numbered open slot belongs on the print wall');
+    assert.equal(card.parentElement.id, 'slot-gallery', 'numbered open slot belongs in the workshop');
     card.querySelector('summary').focus();
     assert.equal(document.activeElement, card.querySelector('summary'));
     card.querySelector('summary').click();
@@ -136,7 +137,7 @@ if (!width) {
   history.replaceState(null,'','./'); w.dispatchEvent(new w.Event('hashchange'));
   assert.ok(!$('#viewer').open);
   index = base; offline = false; await poll(null,'removed');
-  assert.deepEqual(ids(),base.panels.map(p => p.id));
+  assert.deepEqual(ids(),base.panels.toSorted((a, b) => a.wallRank - b.wallRank).map(p => p.id));
   const liveCards = ids();
   $('#cycle').click();
   const easel = $('#inspect-feature').hash;

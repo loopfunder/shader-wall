@@ -4,14 +4,15 @@ import { readFile } from 'node:fs/promises';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
 const root = new URL('../', import.meta.url);
 const catalogue = JSON.parse(await readFile(new URL('panels/index.json', root)));
-const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH });
-try {
-  for (const width of [375, 1440]) {
+for (const width of [375, 1440]) {
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH });
+  try {
     const page = await browser.newPage({ viewport: { width, height: width === 375 ? 812 : 900 },
       reducedMotion: width === 375 ? 'reduce' : 'no-preference' });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    const [first, second, third] = catalogue.panels;
+    const [first, second, third] = catalogue.panels.filter(panel => panel.githubAuthor)
+      .toSorted((a, b) => a.wallRank - b.wallRank);
     let rows = [first, { ...second, githubAuthor: undefined }];
     let unavailable = false;
     await page.route('**/*', async route => {
@@ -73,8 +74,6 @@ try {
     assert.deepEqual(errors, []);
     await page.close();
     console.log(width + 'px presentation checks passed');
-  }
-  assert.equal(browser.contexts().length, 0);
-} finally {
-  await browser.close();
+    assert.equal(browser.contexts().length, 0);
+  } finally { await browser.close(); }
 }

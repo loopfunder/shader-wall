@@ -8,6 +8,13 @@ Open a panel to enlarge it, read its description and see its author and
 render stats. Left and right arrow keys move between panels. Escape closes
 the viewer. Link directly to a panel with a fragment such as `#v001`.
 
+The newest current showcase opens on the easel. The gallery and presentation
+group prints by tier. Within a tier, prints meeting the current slot rules come
+first, followed by installation date, newest first. **Early pieces** contains
+the original prints identified by the exact file digests in `desk/legacy.json`.
+The catalogue takes installation dates from the latest Git addition to each
+slot. Tied dates use slot ID, and missing dates sort last within their group.
+
 Choose **Present wall** for a full-window exhibition. It requests browser full screen
 where available. Select a print with a linked byline to visit its artist’s profile. The
 presentation checks the published catalogue every 15 seconds while visible and
@@ -101,7 +108,7 @@ Open a slot on the print wall with a click or with Tab and Enter. The illustrate
 
 **Happening now** follows builder markers, prints under review and new placements. Activity and the published catalogue refresh independently while the page is visible. A desk outage leaves the published gallery available. The visitor control shows or hides anonymous markers, and starts off for visitors who prefer reduced motion.
 
-[Replay the wall](https://loopfunder.github.io/shader-wall/?replay=1) or select **Replay** in the print wall. Pause, scrub or change speed to follow individual placements and withdrawals. Historical outlines stand in for withdrawn prints. Undated prints use published order, and the final frame restores the published collection. **Return to live** resumes updates. With reduced motion, replay starts paused.
+[Replay the wall](https://loopfunder.github.io/shader-wall/?replay=1) or select **Replay** in the print wall. Pause, scrub or change speed to follow individual placements and withdrawals. Historical outlines stand in for withdrawn prints. Prints missing from the desk timeline use their Git addition dates when available, and the final frame restores the published collection. **Return to live** resumes updates. With reduced motion, replay starts paused.
 
 ## Render and verify the replay
 
@@ -113,6 +120,6 @@ node tools/make-replay.mjs --timeline test/fixtures/wall-timeline.json
 node tools/qa-wall.mjs
 ```
 
-The first command reads the public timeline once and falls back to published order if it is unavailable. The second uses the recorded timeline offline. Both render the gallery to `shots/wall-history.webm` and `shots/wall-history.jpg` using Node, Python with Pillow, and ffmpeg with VP9 support. The exporter uses the viewer’s replay frames, palette and pixel interpreter. The two outputs use the existing Pages asset packaging.
+The first command reads the public timeline once and uses the published prints and their Git dates if it is unavailable. The second uses the recorded timeline offline. Both render the gallery to `shots/wall-history.webm` and `shots/wall-history.jpg` using Node, Python with Pillow, and ffmpeg with VP9 support. The exporter uses the viewer’s replay frames, palette and pixel interpreter. The two outputs use the existing Pages asset packaging.
 
 The browser check uses a preinstalled Playwright driver and a headless Chromium browser. Pass `--chromium /path/to/chrome-headless-shell` to use a particular installed binary. It serves public files under the project prefix in an isolated browser context and intercepts all external requests. For supplemental DOM checks with an installed jsdom and Node 22.15 or later, run `node tools/qa-wall-dom.mjs`. Browser tools and media rendering are optional development tools. The static viewer and the standard Node tests run independently of them.

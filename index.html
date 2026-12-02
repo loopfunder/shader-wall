@@ -70,6 +70,11 @@
       </section>
       <div id="state" class="state"><p id="state-title">Preparing the wall</p><p id="state-detail">Reading the expressions and drawing each print, pixel by pixel.</p></div>
       <noscript><p>Enable JavaScript to draw the prints and open the viewer.</p></noscript>
+      <ul id="gallery" class="gallery" aria-label="Print wall"></ul>
+      <section id="early-section" aria-labelledby="early-heading" hidden>
+        <h3 id="early-heading">Early pieces</h3>
+        <ul id="early-gallery" class="gallery" aria-labelledby="early-heading"></ul>
+      </section>
       <div id="open-slots" class="workshop-head" hidden>
         <h3 id="slots-title">Open print slots</h3>
         <div class="slot-controls"><label for="tier-filter">Tier</label>
@@ -77,7 +82,7 @@
           <span id="slot-count" class="card-numbers" role="status"></span>
         </div>
       </div>
-      <ul id="gallery" class="gallery" aria-label="Print wall"></ul>
+      <ul id="slot-gallery" class="gallery" aria-labelledby="slots-title"></ul>
     </section>
     <aside class="note"><img src="./src/gallery-room.jpg" width="800" height="533" alt=""><div><h2>Your name beside a Shader Wall panel</h2><p>Your name appears beside your accepted print in the gallery and on the recording wall. Visitors can open your profile from the print when one is available.</p></div></aside>
   </main>
@@ -89,7 +94,9 @@
         <button id="close-wall" type="button" autofocus>Close wall</button></div>
     </header>
     <p id="record-help">Recording mode hides the controls. Tap the top right or press Escape to bring them back.</p>
-    <div id="wall-tiles"></div>
+    <div id="wall-tiles" class="wall-grid"></div>
+    <h3 id="wall-early-heading" hidden>Early pieces</h3>
+    <div id="wall-early-tiles" class="wall-grid" role="group" aria-labelledby="wall-early-heading" hidden></div>
     <p id="empty-wall" hidden>Waiting for the first print</p>
     <button id="restore-wall" type="button" hidden>Show controls</button>
   </dialog>

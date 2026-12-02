@@ -59,7 +59,8 @@ async function openWall(browser, { width, height = 840, reduced = true, remote, 
 import assert from 'node:assert/strict';
 const base = JSON.parse(await read('panels/index.json'));
 const history = JSON.parse(await read('test/fixtures/wall-timeline.json'));
-const publishedIds = base.panels.map(p => p.id);
+const wallOrder = base.panels.toSorted((a, b) => a.wallRank - b.wallRank);
+const publishedIds = wallOrder.map(p => p.id);
 const timelineURL = 'https://loopfunder.com/api/desk?action=timeline&project=shader-wall';
 const presenceURL = 'https://loopfunder.com/js/world-presence.js';
 const fakePresence = `
@@ -69,7 +70,7 @@ export function join(slug, {onChange}) {
     {key:'self',x:.5,y:.5,slot:'v001'}, {key:'peer',x:.25,y:.55,slot:'v001',handle:'fern'}]});
   return {active:true,move:p=>window.moved=p,leave:()=>window.left=true};
 }`;
-const ids = page => page.locator('#gallery .art-card').evaluateAll(cards => cards.map(a => a.hash.slice(1)));
+const ids = page => page.locator('.art-card').evaluateAll(cards => cards.map(a => a.hash.slice(1)));
 const text = (page, sel) => page.locator(sel).innerText();
 const seek = (page, step) => page.locator('#scrubber').evaluate((el, n) => { el.value = n; el.dispatchEvent(new Event('input')); }, step);
 const within = async page => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'wall width');
@@ -77,7 +78,8 @@ const within = async page => assert.ok(await page.evaluate(() => document.docume
 async function interactions(browser, width) {
   let actor = '~loom';
   let index = base, seq = 1, state = null, kind = null, offline = false;
-  const slot = base.openSlots[0], id = slot.item_id, at = '2026-12-01T19:00:00Z';
+  const slot = base.openSlots[0], id = slot.item_id;
+  const at = new Date(Math.max(...base.panels.map(p => Date.parse(p.addedAt))) + 60000).toISOString();
   const { page, context, errors, requests } = await openWall(browser, { width, reduced: width === 375,
     index: () => index, remote(url) {
       if (url.href === 'https://github.com/msanchezgrice' ||
@@ -98,6 +100,9 @@ async function interactions(browser, width) {
     await page.locator('.slot-card summary').first().waitFor();
     await within(page);
     assert.deepEqual(await ids(page), publishedIds);
+    assert.equal(await page.locator('#inspect-feature').getAttribute('href'), '#' + publishedIds[0]);
+    assert.deepEqual(await page.locator('#early-gallery .art-card').evaluateAll(els => els.map(el => el.hash.slice(1))),
+      wallOrder.filter(p => p.early).map(p => p.id));
     const expectedName = p => p.githubAuthor ? '@' + p.githubAuthor.login : p.author;
     for (const panel of base.panels) {
       const credit = 'By ' + expectedName(panel);
@@ -114,6 +119,22 @@ async function interactions(browser, width) {
       await page.waitForFunction(() => !document.querySelector('#viewer').open);
       assert.ok(await art.evaluate(el => el === document.activeElement));
     }
+    for (const [i, panel] of wallOrder.entries()) {
+      const feature = page.locator('#inspect-feature');
+      assert.equal(await feature.getAttribute('href'), '#' + panel.id);
+      assert.ok((await text(page, '#feature-credit')).startsWith('By ' + expectedName(panel) + ' · '));
+      await feature.focus();
+      await page.keyboard.press('Enter');
+      assert.equal(await text(page, '#panel-author'), 'By ' + expectedName(panel));
+      await page.keyboard.press('ArrowRight');
+      assert.equal(await text(page, '#panel-title'), wallOrder[(i + 1) % wallOrder.length].title);
+      await page.keyboard.press('ArrowLeft');
+      assert.equal(await text(page, '#panel-title'), panel.title);
+      await page.keyboard.press('Escape');
+      await page.waitForFunction(() => !document.querySelector('#viewer').open);
+      assert.ok(await feature.evaluate(el => el === document.activeElement));
+      await page.locator('#cycle').click();
+    }
     await page.locator('#inspect-feature').click();
     assert.ok((await text(page, '#feature-credit')).startsWith(await text(page, '#panel-author') + ' · '));
     await page.keyboard.press('Escape');
@@ -123,6 +144,7 @@ async function interactions(browser, width) {
       ['v004', 'https://loopfunder.com/help-build/shader-wall/by/~sol-seed-f'],
     ]) {
       await page.locator('#present-wall').click();
+      assert.deepEqual(await page.locator('.wall-tile').evaluateAll(els => els.map(el => el.dataset.print)), publishedIds);
       await page.locator('#record-wall').click();
       for (const panel of base.panels) {
         const tile = page.locator('.wall-tile[data-print="' + panel.id + '"]');
@@ -141,7 +163,7 @@ async function interactions(browser, width) {
     assert.equal(await page.locator('.slot-card').count(), base.openSlots.length);
     for (const item of base.openSlots) {
       const card = page.locator('.slot-card[data-slot="' + item.item_id + '"]');
-      assert.equal(await card.evaluate(el => el.parentElement.id), 'gallery');
+      assert.equal(await card.evaluate(el => el.parentElement.id), 'slot-gallery');
       assert.equal(await card.locator('a').getAttribute('href'), 'https://loopfunder.com/help-build/shader-wall?claim=' + item.item_id);
       assert.match(await card.textContent(), new RegExp(item.detail.tier));
       assert.ok((await card.textContent()).includes(item.detail.effort.minutes + ' min · ' + item.detail.effort.model + ' effort'));
@@ -187,7 +209,7 @@ async function interactions(browser, width) {
         if (width === 375) assert.equal(await card.evaluate(el => el.getAnimations().length), 0);
       }
     }
-    const panel = { ...base.panels[0], id, githubAuthor: undefined, title: 'Fresh impression', author: '~loom' };
+    const panel = { ...base.panels[0], id, early: false, wallRank: 1, addedAt: at, githubAuthor: undefined, title: 'Fresh impression', author: '~loom' };
     index = { ...base, panels: [...base.panels, panel], openSlots: base.openSlots.slice(1) };
     offline = true;
     await page.clock.fastForward(16000);
@@ -212,7 +234,9 @@ async function interactions(browser, width) {
     await page.locator('#play').click(); await page.clock.fastForward(280);
     await page.locator('#play').click(); assert.ok(Number(await page.inputValue('#scrubber')) > 0);
     const max = Number(await page.locator('#scrubber').getAttribute('max'));
-    const formerStep = base.panels.filter(p => !history.items.some(r => r.item_id === p.id && !r.removed_at)).length + 1;
+    const formerAt = Date.parse(history.items.find(r => r.removed_at).accepted_at);
+    const formerStep = base.panels.filter(p => Date.parse(p.addedAt) < formerAt &&
+      !history.items.some(r => r.item_id === p.id && !r.removed_at)).length + 1;
     await seek(page, 1);
     assert.match(await text(page, '#replay-event'), /Placed by @msanchezgrice/);
     await seek(page, formerStep);
@@ -221,7 +245,11 @@ async function interactions(browser, width) {
     await seek(page, formerStep + 1); assert.equal(await page.locator('.former-print').count(), 0);
     await seek(page, max); assert.deepEqual(await ids(page), publishedIds);
     assert.equal(await page.locator('.slot-card').count(), liveSlots);
+    const liveEasel = await page.locator('#inspect-feature').getAttribute('href');
+    await page.locator('#cycle').click();
     await page.locator('#back-live').click();
+    assert.equal(await page.locator('#inspect-feature').getAttribute('href'), liveEasel,
+      'returning from the final replay frame restores the live easel');
     assert.ok(!page.url().includes('replay=1'));
     assert.ok(await page.locator('#replay-link').evaluate(el => document.activeElement === el));
     await page.locator('#replay-link').click(); await page.locator('#back-live').click();
@@ -233,9 +261,15 @@ async function interactions(browser, width) {
   } finally { await context.close(); }
 }
 
+for (const width of [375, 1440]) {
+  const browser = await browserForWall();
+  try {
+    await interactions(browser, width);
+    assert.equal(browser.contexts().length, 0);
+  } finally { await browser.close(); }
+}
 const browser = await browserForWall();
 try {
-  for (const width of [375, 1440]) await interactions(browser, width);
   const { page, context, errors } = await openWall(browser, { width:375, phoneTest:true });
   try {
     await page.goto(site + '?replay=1');

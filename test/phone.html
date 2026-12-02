@@ -26,13 +26,15 @@ try {
     const next = doc.querySelector('#next-panel');
     next.scrollIntoView({ block: 'end' });
     assert(dialog.scrollTop > 0, 'Test needs a scrollable viewer');
+    const order = Array.from(doc.querySelectorAll('.art-card'), link => link.hash);
+    const nextHash = order[(order.indexOf('#v001') + 1) % order.length];
     next.click();
-    assert(dialog.open && dialog.dataset.panel === 'v002', 'Next panel failed');
+    assert(dialog.open && '#' + dialog.dataset.panel === nextHash, 'Next panel failed');
     assert(dialog.scrollTop === 0, 'New artwork opened below the picture');
     assert(doc.activeElement === doc.querySelector('#close-panel'), 'Focus is outside the visible area');
     doc.querySelector('#close-panel').click();
     assert(!dialog.open && !frame.contentWindow.location.hash, 'Closing a deep link failed');
-    assert(doc.activeElement.hash === '#v002', 'Focus did not return to the gallery');
+    assert(doc.activeElement.hash === nextHash, 'Focus did not return to the gallery');
   }
   document.querySelector('#result').textContent = 'PASS';
 } catch (error) {

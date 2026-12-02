@@ -13,7 +13,8 @@ export function planReplay(panels, timeline) {
     steps.push({ row, date, remove, order, byline: placedBy(name) });
   }
   for (const panel of panels) if (!current.has(panel.id)) {
-    step({ item_id: panel.id, title: panel.title, handle: panel.author }, null, panelName(panel));
+    const date = Number.isFinite(Date.parse(panel.addedAt)) ? panel.addedAt : null;
+    step({ item_id: panel.id, title: panel.title, handle: panel.author }, date, panelName(panel));
   }
   for (const row of history) {
     const name = deskCreditName(row.handle);

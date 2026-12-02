@@ -2,6 +2,17 @@ import { PALETTE } from './paint.js';
 
 const INK_NAMES = ['Midnight', 'Indigo', 'Slate blue', 'Sea glass', 'Pale mint', 'Honey', 'Coral', 'Plum'];
 
+export function validCatalogue(index) {
+  if (index?.version !== 1 || !Array.isArray(index.panels)) return false;
+  const slots = index.openSlots ?? [];
+  return Array.isArray(slots) && index.panels.length + slots.length <= 33;
+}
+
+// Old published indexes have no wallRank. Their original order stays stable.
+export function inWallOrder(panels) {
+  return panels.toSorted((a, b) => (a.wallRank ?? Infinity) - (b.wallRank ?? Infinity));
+}
+
 function make(doc, tag, text, className) {
   const node = doc.createElement(tag);
   if (text !== undefined) node.textContent = text;

@@ -5,10 +5,12 @@ import { Wall, watch, readJson, desk, stateLabel, relativeTime } from './live.js
 import { presence, focusPoint } from './presence.js';
 import { playback } from './playback.js';
 import { enablePresentation } from './presentation.js';
-import { createSlotCard, renderInkStudy } from './catalogue.js';
+import { createSlotCard, renderInkStudy, inWallOrder, validCatalogue } from './catalogue.js';
 
 const get = (selector) => document.querySelector(selector);
 const gallery = get('#gallery');
+const earlyGallery = get('#early-gallery');
+const slotGallery = get('#slot-gallery');
 const status = get('#wall-status');
 const viewer = get('#viewer');
 const previous = get('#previous-panel');
@@ -21,6 +23,7 @@ let selected = -1;
 let returnTo;
 let closing = false;
 let featured = 0;
+let chosenFeature;
 const featureLink = get('#inspect-feature');
 const pageTitle = document.title;
 
@@ -194,6 +197,7 @@ close.addEventListener('click', dismiss);
 featureLink.addEventListener('click', openPrint);
 get('#cycle').addEventListener('click', () => {
   featured = (featured + 1) % panels.length;
+  if (!replayFrame) chosenFeature = panels[featured].id;
   hangPrint();
 });
 get('#copy-link').addEventListener('click', async () => {
@@ -242,7 +246,8 @@ function paintVisitors() {
   for (const marker of document.querySelectorAll('.visitor-pin')) marker.remove();
   get('#people-count').textContent = visitors.count == null ? '' : visitors.count + (visitors.count === 1 ? ' person here' : ' people here');
   for (const peer of visitors.markers) {
-    const card = gallery.querySelector('[data-slot="' + peer.id + '"] .card-mat') || slotNodes.get(peer.id)?.querySelector('summary') || gallery.querySelector('.pending-slot[data-slot="' + peer.id + '"]');
+    const selector = '[data-slot="' + peer.id + '"]';
+    const card = get('.collection').querySelector(selector + ' .card-mat, ' + selector + ' summary, .pending-slot' + selector);
     if (!card || !card.isConnected) continue;
     const pin = element('span', undefined, 'visitor-pin');
     pin.setAttribute('role', 'img');
@@ -342,7 +347,7 @@ function updateStrip() {
   const arrivals = wall.panels.map(panel => {
     const event = wall.latest.get(panel.id);
     return { id: panel.id, title: panel.title, label: placement(panel, event),
-      at: event?.kind === 'accepted' ? event.at : wall.observed.get(panel.id) };
+      at: event?.kind === 'accepted' ? event.at : panel.addedAt ?? wall.observed.get(panel.id) };
   }).sort((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0));
   lines.push(...arrivals.slice(0, 5));
   const next = new Map(lines.map(line => [line.id, line]));
@@ -366,10 +371,12 @@ const artNodes = new WeakMap();
 function display(frame = null, end = false, arrivals = []) {
   replayFrame = frame;
   replayEnd = end;
-  const current = frame?.panels ?? wall.panels;
+  const liveLayout = !frame || end;
+  const current = liveLayout ? inWallOrder(frame?.panels ?? wall.panels) : frame.panels;
   const changed = current.length !== panels.length || current.some((panel, i) => panel !== panels[i]);
   const restoringFeature = end || (!frame && liveFeature);
-  const featureId = restoringFeature ? liveFeature : panels[featured]?.id;
+  let featureId = frame ? panels[featured]?.id : chosenFeature;
+  if (restoringFeature) featureId = liveFeature;
   const focusedSlot = document.activeElement?.closest('[data-slot]')?.dataset.slot;
   panels = current;
   const nodes = panels.map(panel => {
@@ -390,7 +397,8 @@ function display(frame = null, end = false, arrivals = []) {
       element('h3', former.title || former.item_id), element('p', placedBy(deskCreditName(former.handle))));
     nodes.push(node);
   }
-  if (!frame || end) for (const row of pendingMarkers()) {
+  const mounts = [];
+  if (liveLayout) for (const row of pendingMarkers()) {
     const node = element('li', undefined, 'slot-card pending-slot');
     node.dataset.slot = row.item_id;
     node.dataset.state = row.state ?? row.kind;
@@ -398,16 +406,20 @@ function display(frame = null, end = false, arrivals = []) {
     node.title = stateLabel(row);
     node.append(element('p', 'Slot ' + row.item_id.toUpperCase(), 'card-index'),
       element('h3', row.title || 'Print slot'), element('p', node.title, 'slot-state'));
-    nodes.push(node);
+    mounts.push(node);
   }
-  // Published prints, work in progress and claimable mounts share the same numbered wall.
-  const worldNodes = [...nodes, ...workshop(!frame || end)];
-  if (!frame || end) worldNodes.sort((a, b) => a.dataset.slot.localeCompare(b.dataset.slot));
-  reconcile(gallery, worldNodes);
+  mounts.push(...workshop(liveLayout));
+  mounts.sort((a, b) => a.dataset.slot.localeCompare(b.dataset.slot));
+  reconcile(slotGallery, mounts);
+  const contemporary = [], early = [];
+  nodes.forEach((node, i) => (liveLayout && panels[i]?.early ? early : contemporary).push(node));
+  reconcile(gallery, contemporary);
+  reconcile(earlyGallery, early);
+  get('#early-section').hidden = !early.length;
   get('#feature').hidden = !panels.length;
-  if (panels.length && (changed || (end && featureId !== panels[featured]?.id))) {
+  if (panels.length && (changed || (restoringFeature && featureId !== panels[featured]?.id))) {
     featured = panels.findIndex(p => p.id === featureId);
-    if (featured < 0) featured = Math.max(0, panels.findIndex(p => p.tier === 'showcase'));
+    if (featured < 0) featured = panels.some(p => p.wallRank) ? 0 : Math.max(0, panels.findIndex(p => p.tier === 'showcase'));
     hangPrint();
   }
   get('#state').hidden = Boolean(nodes.length);
@@ -445,9 +457,9 @@ const player = playback({ snapshot: () => wall.panels, draw: display, reduced,
 const pollIndex = watch(async signal => {
   const data = await readJson('./panels/index.json', signal);
   if (signal.aborted) return;
+  if (!validCatalogue(data)) throw Error('Invalid gallery index');
   const signature = JSON.stringify(data);
   if (indexText === signature) return;
-  if (data.version !== 1 || !Array.isArray(data.panels) || data.panels.length > 33) throw Error('Invalid gallery index');
   const previous = new Map(wall.index?.panels.map(panel => [panel.id, panel]));
   const oldSlots = new Map(wall.index?.openSlots?.map(item => [item.item_id, item]));
   const oldVisible = new Set(wall.panels.map(panel => panel.id));

@@ -1,5 +1,7 @@
 import { panelByline, profileUrl } from './credits.js';
 
+import { inWallOrder, validCatalogue } from './catalogue.js';
+
 export { profileUrl };
 const INTERVAL = 15_000;
 
@@ -34,11 +36,11 @@ export function enablePresentation(initial) {
   let ownsFullscreen = false;
 
   function display(index) {
-    if (index.version !== 1 || !Array.isArray(index.panels) || index.panels.length > 33) {
+    if (!validCatalogue(index)) {
       throw new Error('Unavailable wall');
     }
-    const prints = index.panels;
-    const key = JSON.stringify(prints.map(p => [p.id, p.title, p.author, p.githubAuthor, p.preview]));
+    const prints = inWallOrder(index.panels);
+    const key = JSON.stringify(prints.map(p => [p.id, p.title, p.author, p.githubAuthor, p.preview, p.early]));
     if (snapshot !== key) {
       const focused = document.activeElement.dataset.print;
       const children = prints.map(panel => {
@@ -46,7 +48,13 @@ export function enablePresentation(initial) {
         tile.dataset.print = panel.id;
         return tile;
       });
-      tiles.replaceChildren(...children);
+      const early = byId('wall-early-tiles');
+      const currentTiles = [], earlyTiles = [];
+      prints.forEach((panel, index) => (panel.early ? earlyTiles : currentTiles).push(children[index]));
+      tiles.replaceChildren(...currentTiles);
+      tiles.hidden = !currentTiles.length;
+      early.replaceChildren(...earlyTiles);
+      early.hidden = byId('wall-early-heading').hidden = !earlyTiles.length;
       if (focused) {
         const replacement = children.find(tile => tile.dataset.print === focused && tile.href);
         const visibleControl = restore.hidden === false ? restore : byId('close-wall');

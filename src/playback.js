@@ -55,7 +55,7 @@ export function playback({ snapshot, draw, changeMode, reduced }) {
     const timeline = await historyRead;
     if (turn !== generation) return;
     plan = planReplay(snapshot(), timeline);
-    $('history-note').textContent = !timeline ? 'Published order · history unavailable' : timeline.truncated ? 'Partial history' : '';
+    $('history-note').textContent = !timeline ? 'Published prints · desk history unavailable' : timeline.truncated ? 'Partial history' : '';
     slider.max = plan.steps.length;
     play.disabled = slider.disabled = !plan.steps.length;
     seek(0);

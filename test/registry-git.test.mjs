@@ -83,6 +83,7 @@ test('real history credits the latest adder even if its date precedes a deleted 
     writeFileSync(file, '2');
     commit(BOB, '2026-01-15T00:00:00Z', 'v004');
     assert.equal(authorFrom(addedBy('v004.json', cwd)), 'bob');
+    assert.equal(addedBy('v004.json', cwd).addedAt, '2026-01-15T00:00:00.000Z');
     rmSync(file);
     commit(DESK, '2026-02-04T00:00:00Z', 'Remove v004');
     writeFileSync(file, '3');
@@ -101,6 +102,7 @@ test('real history distinguishes edits and missing slots from additions', { skip
     writeFileSync(file, '2');
     commit(BOB, '2026-02-02T00:00:00Z', 'Edit v004');
     assert.equal(authorFrom(addedBy('v004.json', cwd)), 'alice');
+    assert.equal(addedBy('v004.json', cwd).addedAt, '2026-02-01T00:00:00.000Z');
     assert.deepEqual(addedBy('v033.json', cwd), {});
     assert.deepEqual(addedBy('v001.json', cwd), {}, 'an absent slot has no adding commit');
   } finally {
